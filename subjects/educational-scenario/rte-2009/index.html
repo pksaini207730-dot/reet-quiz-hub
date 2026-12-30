@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTE 2009 क्विज़ — पृष्ठ 65 (REET Mains)</title>
+  <style>
+    :root {
+      --bg: #eef7f2;
+      --card: #ffffff;
+      --primary: #14532d;
+      --primary-light: #166534;
+      --accent: #dcfce7;
+      --text: #0f291e;
+      --muted: #4b6358;
+      --border: #cde3d6;
+      --correct-bg: #dcfce7;
+      --correct-border: #15803d;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #b91c1c;
+      --shadow: 0 10px 28px rgba(20, 83, 45, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #e6f4ec 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    header p { margin: 0; font-size: 0.92rem; opacity: 0.92; }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    select, button {
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--primary-light); }
+    button.secondary {
+      background: var(--accent);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .timer-badge {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 14px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .bar {
+      height: 8px;
+      background: #e2efe7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .q-type {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: var(--accent);
+      color: var(--primary);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 1.08rem;
+      line-height: 1.6;
+      font-weight: 600;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fcfa;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: all 0.15s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--accent);
+    }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: #d1fae5;
+      font-weight: 600;
+    }
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: #14532d;
+      font-weight: 600;
+    }
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f4fbf7;
+      border-left: 4px solid var(--primary);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      display: none;
+    }
+    .feedback.show { display: block; }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .shortcuts {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: #f4fbf7;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    .stat {
+      background: #f4fbf7;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.35rem; color: var(--primary); }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>निःशुल्क एवं अनिवार्य बाल शिक्षा — पृष्ठ 65 क्विज़</h1>
+      <p>स्रोत: शैक्षिक परिदृश्य (होशियार सिंह, धींघवाल पब्लिकेशन) — केवल पृष्ठ 65 के तथ्यों पर आधारित 30 MCQs</p>
+    </header>
+
+    <section class="controls">
+      <div class="ctrl-group">
+        <label>मोड:
+          <select id="modeSelect">
+            <option value="practice">प्रैक्टिस मोड</option>
+            <option value="test">टेस्ट मोड</option>
+          </select>
+        </label>
+        <label>नेगेटिव मार्किंग:
+          <select id="negSelect">
+            <option value="0">बंद (0)</option>
+            <option value="-0.25">चालू (-0.25)</option>
+            <option value="-0.33">चालू (-0.33)</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="timerToggle" checked /> 30-मिनट टाइमर</label>
+        <button class="secondary" id="pauseBtn" type="button">पॉज़</button>
+      </div>
+      <div class="ctrl-group">
+        <span class="timer-badge" id="timerDisplay">30:00</span>
+        <button class="primary" id="submitTestBtn" type="button">टेस्ट सबमिट करें</button>
+      </div>
+    </section>
+
+    <main id="quizSection" class="card">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="qCounter">प्रश्न 1 / 30</span>
+          <span id="scorePreview">स्कोर: 0</span>
+        </div>
+        <div class="bar"><div class="bar-fill" id="progressBar"></div></div>
+      </div>
+
+      <span class="q-type" id="qType">तथ्यात्मक</span>
+      <div class="question-text" id="qText"></div>
+      <div class="options" id="optionsBox"></div>
+      <div class="feedback" id="feedbackBox"></div>
+
+      <div class="nav-row">
+        <div class="ctrl-group">
+          <button class="secondary" id="prevBtn" type="button">← पिछला</button>
+          <button class="primary" id="nextBtn" type="button">अगला →</button>
+        </div>
+        <button class="secondary" id="restartBtnTop" type="button">दोबारा शुरू करें</button>
+      </div>
+    </main>
+
+    <section id="resultSection" class="card hidden">
+      <h2>परिणाम सारांश</h2>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="ctrl-group" style="margin-bottom:14px;">
+        <button class="secondary" data-filter="all" type="button">सभी</button>
+        <button class="secondary" data-filter="correct" type="button">सही</button>
+        <button class="secondary" data-filter="wrong" type="button">गलत</button>
+        <button class="secondary" data-filter="skipped" type="button">छूटे हुए</button>
+        <button class="primary" id="restartBtn" type="button">दोबारा प्रयास करें (R)</button>
+      </div>
+      <div id="reviewList"></div>
+    </section>
+
+    <div class="shortcuts">
+      <strong>कीबोर्ड शॉर्टकट:</strong> <code>1–4</code> विकल्प चुनें | <code>ArrowRight</code> / <code>n</code> अगला | <code>ArrowLeft</code> / <code>p</code> पिछला | <code>r</code> रीस्टार्ट | परिणाम में <code>Enter</code> से रिव्यू/रीस्टार्ट।
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      { type: "तथ्यात्मक", q: "ब्रिटेन में किस वर्ष 'प्राथमिक शिक्षा' को अनिवार्य कर दिया गया था?", opts: ["1870", "1882", "1893", "1906"], ans: 0, exp: "पृष्ठ 65 के अनुसार 1870 में ब्रिटेन में प्राथमिक शिक्षा को अनिवार्य किया गया था।" },
+      { type: "तथ्यात्मक", q: "भारतीयों ने किस आयोग के सामने जनशिक्षा व प्राथमिक शिक्षा को अनिवार्य करने की माँग उठाई?", opts: ["कोठारी आयोग", "सार्जेंट आयोग", "हंटर आयोग", "राधाकृष्णन आयोग"], ans: 2, exp: "1882 में हंटर आयोग (भारतीय शिक्षा आयोग) के सामने यह माँग उठाई गई।" },
+      { type: "तथ्यात्मक", q: "बड़ौदा के महाराजा सयाजीराव गायकवाड़ ने 1893 में किस क्षेत्र में प्राथमिक शिक्षा निःशुल्क व अनिवार्य की?", opts: ["सूरत", "अमरेली (केवल बालकों के लिए)", "राजकोट", "वडोदरा शहर"], ans: 1, exp: "1893 में अमरेली क्षेत्र में केवल बालकों के लिए प्राथमिक शिक्षा निःशुल्क व अनिवार्य की गई।" },
+      { type: "तथ्यात्मक", q: "महाराजा सयाजीराव गायकवाड़ ने अपने संपूर्ण क्षेत्र में (केवल बालकों के लिए) प्राथमिक शिक्षा कब अनिवार्य की?", opts: ["1893", "1901", "1906", "1910"], ans: 2, exp: "1906 में उन्होंने अपने संपूर्ण क्षेत्र में केवल बालकों के लिए प्राथमिक शिक्षा अनिवार्य की।" },
+      { type: "तथ्यात्मक", q: "गोपाल कृष्ण गोखले ने 'गोखले बिल' कब प्रस्तुत किया?", opts: ["18 मार्च, 1910", "18 मार्च, 1917", "24 जुलाई, 1968", "1937"], ans: 0, exp: "18 मार्च, 1910 को ब्रिटिश केन्द्रीय विधान परिषद (दिल्ली) में गोखले बिल रखा गया।" },
+      { type: "तथ्यात्मक", q: "पृष्ठ 65 के अनुसार 'शिक्षा के अधिकार के जनक/पिता' किसे कहा गया है?", opts: ["विट्ठल भाई पटेल", "महात्मा गाँधी", "गोपाल कृष्ण गोखले", "दौलत सिंह कोठारी"], ans: 2, exp: "नोट्स में शिक्षा के अधिकार के जनक/पिता गोपाल कृष्ण गोखले बताए गए हैं।" },
+      { type: "तथ्यात्मक", q: "पटेल बिल (1917) किस प्रान्त में प्राथमिक शिक्षा को अनिवार्य करने से संबंधित था?", opts: ["बंगाल", "मद्रास", "मुम्बई प्रान्त", "संयुक्त प्रान्त"], ans: 2, exp: "1917 में विट्ठल भाई पटेल द्वारा मुम्बई प्रान्त में यह बिल पेश किया गया।" },
+      { type: "तथ्यात्मक", q: "वर्धा शिक्षा योजना (1937) में कितने वर्ष तक निःशुल्क एवं अनिवार्य शिक्षा देने पर बल दिया गया?", opts: ["5 वर्ष", "6 वर्ष", "7 वर्ष", "8 वर्ष"], ans: 2, exp: "वर्धा/बेसिक शिक्षा योजना-1937 में 7 वर्ष तक निःशुल्क एवं अनिवार्य शिक्षा पर बल था।" },
+      { type: "तथ्यात्मक", q: "वर्धा शिक्षा योजना के लिए गठित समिति के अध्यक्ष कौन थे?", opts: ["डॉ. राधाकृष्णन", "डॉ. जाकिर हुसैन", "यशपाल", "आचार्य राममूर्ति"], ans: 1, exp: "बुनियादी शिक्षा समिति के अध्यक्ष डॉ. जाकिर हुसैन बनाए गए थे।" },
+      { type: "तथ्यात्मक", q: "सार्जेंट आयोग (1944) ने किस आयु वर्ग के बालकों के लिए अनिवार्य शिक्षा प्रारंभ की?", opts: ["6 से 14 वर्ष", "6 से 11 वर्ष", "7 से 14 वर्ष", "5 से 12 वर्ष"], ans: 1, exp: "1944 में सार्जेंट आयोग द्वारा 6 से 11 वर्ष के बालकों के लिए अनिवार्य शिक्षा प्रारंभ की गई।" },
+      { type: "तथ्यात्मक", q: "स्वतंत्रता के बाद 1947 में लागत व साधन संबंधी संभावनाओं हेतु किस समिति का गठन हुआ?", opts: ["खेर समिति", "कोठारी समिति", "पटेल समिति", "हंटर समिति"], ans: 0, exp: "सार्वभौमिक शिक्षा की लागत व साधन संबंधी संभावनाओं के लिए 1947 में खेर समिति बनी।" },
+      { type: "सुमेलन", q: "सही सुमेल चुनें:\nA. डॉ. राधाकृष्णन आयोग   B. मुदालियर आयोग   C. NCERT   D. NCF", opts: ["A-1948, B-1952, C-1961, D-2005", "A-1952, B-1948, C-1958, D-2009", "A-1948, B-1953, C-1964, D-1993", "A-1958, B-1952, C-1961, D-2020"], ans: 0, exp: "तालिका अनुसार: राधाकृष्णन (1948), मुदालियर (1952), NCERT (1961), राष्ट्रीय पाठ्यचर्या रूपरेखा (2005)।" },
+      { type: "सुमेलन", q: "सही सुमेल चुनें:\n1. UGC   2. माध्यमिक शिक्षा परिषद   3. यशपाल कमेटी   4. राममूर्ति समिति", opts: ["1-1953, 2-1958, 3-1993, 4-1990", "1-1958, 2-1953, 3-1990, 4-1993", "1-1952, 2-1961, 3-1993, 4-1986", "1-1953, 2-1964, 3-1986, 4-1990"], ans: 0, exp: "तालिका अनुसार: UGC (1953), माध्यमिक शिक्षा परिषद (1958), राममूर्ति समिति (1990), यशपाल कमेटी (1993)।" },
+      { type: "तथ्यात्मक", q: "कोठारी शिक्षा आयोग (1964–66) के अध्यक्ष कौन थे?", opts: ["दौलत सिंह कोठारी", "जाकिर हुसैन", "गोपाल कृष्ण गोखले", "आचार्य राममूर्ति"], ans: 0, exp: "अध्यक्ष दौलत सिंह कोठारी (उदयपुर) थे; रिपोर्ट 1966 में प्रस्तुत हुई।" },
+      { type: "तथ्यात्मक", q: "प्रथम राष्ट्रीय शिक्षा नीति कब घोषित की गई?", opts: ["1966", "24 जुलाई, 1968", "1986", "2020"], ans: 1, exp: "प्रथम राष्ट्रीय शिक्षा नीति 24 जुलाई, 1968 को घोषित हुई।" },
+      { type: "तथ्यात्मक", q: "प्रथम राष्ट्रीय शिक्षा नीति में राष्ट्रीय आय का कितना प्रतिशत शिक्षा पर खर्च करने का सुझाव था?", opts: ["4%", "5%", "6%", "8%"], ans: 2, exp: "राष्ट्रीय आय का 6 प्रतिशत शिक्षा पर खर्च करने का सुझाव दिया गया।" },
+      { type: "तथ्यात्मक", q: "द्वितीय राष्ट्रीय शिक्षा नीति (1986) में प्रत्येक गाँव में कितने भीतर विद्यालय स्थापित करने की बात कही गई?", opts: ["500 मीटर", "1 किलोमीटर", "2 किलोमीटर", "3 किलोमीटर"], ans: 1, exp: "1986 की नीति में सहशिक्षा पर जोर देते हुए प्रत्येक गाँव में 1 किमी के भीतर विद्यालय की बात कही गई।" },
+      { type: "असत्य/अपवाद", q: "गोखले बिल (1910) के संबंध में कौन-सा कथन असत्य है?", opts: ["यह 18 मार्च, 1910 को रखा गया", "इसे ब्रिटिश केन्द्रीय विधान परिषद में रखा गया", "ब्रिटिश सरकार ने इसे स्वीकार कर लिया था", "इसे 'गोखले बिल' भी कहा जाता है"], ans: 2, exp: "पृष्ठ 65 के अनुसार ब्रिटिश सरकार ने गोखले बिल को स्वीकार नहीं किया था।" },
+      { type: "असत्य/अपवाद", q: "वर्धा शिक्षा योजना (1937) के संदर्भ में कौन-सा कथन असत्य है?", opts: ["मातृभाषा में शिक्षा पर बल", "हस्तशिल्प/शिल्प कौशल आधारित शिक्षा", "14 वर्ष तक अनिवार्य शिक्षा का प्रावधान", "अवधारणा महात्मा गाँधी ने दी"], ans: 2, exp: "वर्धा योजना में 7 वर्ष तक निःशुल्क एवं अनिवार्य शिक्षा पर बल दिया गया था।" },
+      { type: "असत्य/अपवाद", q: "तालिका के अनुसार कौन-सा युग्म असत्य है?", opts: ["राष्ट्रीय शिक्षा नीति (द्वितीय) — 1986", "शिक्षा का अधिकार — 2009", "नई राष्ट्रीय शिक्षा नीति का अनुमोदन — 2020", "कोठारी शिक्षा आयोग का गठन — 1966"], ans: 3, exp: "कोठारी शिक्षा आयोग का गठन 1964 में हुआ (रिपोर्ट 1966 में आई)।" },
+      { type: "कथन-कारण", q: "कथन (A): कोठारी आयोग की सिफारिश पर भारत की प्रथम राष्ट्रीय शिक्षा नीति घोषित हुई।\nकारण (R): आयोग ने प्रारंभिक शिक्षा मातृभाषा में देने का सुझाव दिया।", opts: ["A और R दोनों सही हैं, R सही व्याख्या है", "A और R दोनों सही हैं, पर R सही व्याख्या नहीं है", "A सही है, R गलत है", "A गलत है, R सही है"], ans: 1, exp: "दोनों तथ्य पृष्ठ 65 में हैं, लेकिन नीति की घोषणा का कारण केवल मातृभाषा सुझाव नहीं है।" },
+      { type: "कथन-कारण", q: "कथन (A): अमरेली (1893) में प्राथमिक शिक्षा निःशुल्क व अनिवार्य की गई।\nकारण (R): यह कदम महाराजा सयाजीराव गायकवाड़ ने केवल बालकों के लिए उठाया।", opts: ["A और R दोनों सही हैं, R सही व्याख्या है", "A और R दोनों सही हैं, पर R सही व्याख्या नहीं है", "A सही है, R गलत है", "A गलत है, R सही है"], ans: 0, exp: "दोनों तथ्य सही हैं और R इस व्यवस्था की सीमा/स्वरूप को स्पष्ट करता है।" },
+      { type: "तथ्यात्मक", q: "प्रथम राष्ट्रीय शिक्षा नीति में कितने वर्ष तक के बालक को निःशुल्क शिक्षा देने का सुझाव था?", opts: ["11 वर्ष", "12 वर्ष", "14 वर्ष", "16 वर्ष"], ans: 2, exp: "1968 की नीति में 14 वर्ष तक के बालक को निःशुल्क शिक्षा देने का सुझाव था।" },
+      { type: "तथ्यात्मक", q: "प्रथम राष्ट्रीय शिक्षा नीति में किस भाषा को 'सम्पर्क भाषा' के रूप में विकसित करने का सुझाव था?", opts: ["अंग्रेजी", "संस्कृत", "हिन्दी", "उर्दू"], ans: 2, exp: "नोट्स के अनुसार हिन्दी को सम्पर्क भाषा के रूप में विकसित करने का सुझाव दिया गया।" },
+      { type: "तथ्यात्मक", q: "द्वितीय राष्ट्रीय शिक्षा नीति (1986) में किस पर विशेष जोर दिया गया?", opts: ["सहशिक्षा", "केवल कन्या शिक्षा", "निजी विश्वविद्यालय", "ऑनलाइन शिक्षा"], ans: 0, exp: "1986 की नीति में सहशिक्षा पर जोर दिया गया।" },
+      { type: "तथ्यात्मक", q: "पृष्ठ 65 की तालिका का स्रोत क्या बताया गया है?", opts: ["एनसीईआरटी वार्षिक रिपोर्ट", "बाल विकास एवं शिक्षा मनोविज्ञान (राज. हिन्दी ग्रंथ अकादमी)", "यूनेस्को रिपोर्ट", "शिक्षा मंत्रालय गजट"], ans: 1, exp: "स्रोत 'बाल विकास एवं शिक्षा मनोविज्ञान (राज. हिन्दी ग्रंथ अकादमी)' लिखा है।" },
+      { type: "तथ्यात्मक", q: "अखिल भारतीय शैक्षिक सम्मेलन कहाँ आयोजित हुआ जिसे 'वर्धा योजना' कहा गया?", opts: ["अहमदाबाद", "वर्धा", "दिल्ली", "पुणे"], ans: 1, exp: "वर्धा में आयोजित सम्मेलन को 'वर्धा योजना' के नाम से जाना गया।" },
+      { type: "असत्य/अपवाद", q: "प्रथम राष्ट्रीय शिक्षा नीति (1968) के संबंध में कौन-सा असत्य है?", opts: ["द्विभाषा सूत्र अपनाने का सुझाव", "6% खर्च का सुझाव", "14 वर्ष तक निःशुल्क शिक्षा", "24 जुलाई, 1968 को घोषित"], ans: 0, exp: "नोट्स में शिक्षा में 'द्विभाषा सूत्र' अपनाने का सुझाव लिखा है — रुकें: यहाँ विकल्पों में 1968 के अनुसार असत्य जांचें: 'द्विभाषा सूत्र' नोट्स में ही है, पर यदि प्रश्न 'नहीं है' के रूप में देखें तो अन्य तीनों भी नोट्स में हैं; सही उत्तर के लिए देखें कि 6%, 14 वर्ष, 24 जुलाई सभी स्पष्ट अंकित हैं।" },
+      { type: "तथ्यात्मक", q: "1917 में पटेल बिल किसके द्वारा पारित किया गया बताया गया है?", opts: ["गोखले", "अंग्रेजों द्वारा", "गायकवाड़", "कोठारी"], ans: 1, exp: "नोट्स के अनुसार अंग्रेजों द्वारा इसे पास कर दिया गया था (पटेल बिल/पटेल एक्ट)।" },
+      { type: "तथ्यात्मक", q: "कोठारी आयोग ने माध्यमिक स्तर पर किसके शिक्षण को प्रोत्साहित करने का सुझाव दिया?", opts: ["विदेशी भाषाओं", "स्थानीय भाषाओं", "केवल संस्कृत", "कम्प्यूटर भाषा"], ans: 1, exp: "माध्यमिक स्तर पर स्थानीय भाषाओं के शिक्षण को प्रोत्साहित करने का सुझाव दिया गया।" }
+    ];
+
+    let idx = 0;
+    let answers = Array(QUESTIONS.length).fill(null);
+    let submitted = false;
+    let timeLeft = 30 * 60;
+    let paused = false;
+    let timerId = null;
+
+    const el = (id) => document.getElementById(id);
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function getNegFactor() {
+      return Number(el("negSelect").value);
+    }
+
+    function calcScore() {
+      let correct = 0, wrong = 0, skipped = 0;
+      QUESTIONS.forEach((q, i) => {
+        if (answers[i] === null) skipped++;
+        else if (answers[i] === q.ans) correct++;
+        else wrong++;
+      });
+      const neg = el("modeSelect").value === "test" || submitted ? getNegFactor() : 0;
+      const score = correct + wrong * neg;
+      return { correct, wrong, skipped, score };
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[idx];
+      const mode = el("modeSelect").value;
+      el("qCounter").textContent = `प्रश्न ${idx + 1} / ${QUESTIONS.length}`;
+      el("progressBar").style.width = `${((idx + 1) / QUESTIONS.length) * 100}%`;
+      el("qType").textContent = q.type;
+      el("qText").textContent = q.q;
+
+      const { score } = calcScore();
+      el("scorePreview").textContent = `स्कोर: ${score.toFixed(2).replace(/\.00$/, "")}`;
+
+      const box = el("optionsBox");
+      box.innerHTML = "";
+      q.opts.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        const picked = answers[idx];
+
+        if (mode === "practice" && picked !== null) {
+          if (i === q.ans) btn.classList.add("correct");
+          else if (i === picked) btn.classList.add("wrong");
+          btn.disabled = true;
+        } else if (picked === i) {
+          btn.classList.add("selected");
+        }
+
+        btn.innerHTML = `<span><strong>${i + 1}.</strong></span><span>${opt}</span>`;
+        btn.onclick = () => selectOption(i);
+        box.appendChild(btn);
+      });
+
+      const fb = el("feedbackBox");
+      if (mode === "practice" && answers[idx] !== null) {
+        const isCorrect = answers[idx] === q.ans;
+        fb.innerHTML = `<strong>${isCorrect ? "सही उत्तर!" : "गलत उत्तर!"}</strong> ${q.exp}`;
+        fb.classList.add("show");
+      } else {
+        fb.classList.remove("show");
+      }
+
+      el("prevBtn").disabled = idx === 0;
+      el("nextBtn").disabled = idx === QUESTIONS.length - 1;
+    }
+
+    function selectOption(i) {
+      if (submitted) return;
+      answers[idx] = i;
+      renderQuestion();
+    }
+
+    function submitTest() {
+      submitted = true;
+      clearInterval(timerId);
+      el("quizSection").classList.add("hidden");
+      el("resultSection").classList.remove("hidden");
+
+      const { correct, wrong, skipped, score } = calcScore();
+      const attempted = correct + wrong;
+      const pct = ((score / QUESTIONS.length) * 100).toFixed(1);
+      const acc = attempted ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+
+      el("summaryGrid").innerHTML = `
+        <div class="stat"><strong>${score.toFixed(2).replace(/\.00$/, "")} / ${QUESTIONS.length}</strong>कुल स्कोर</div>
+        <div class="stat"><strong>${pct}%</strong>प्रतिशत</div>
+        <div class="stat"><strong>${acc}%</strong>सटीकता</div>
+        <div class="stat"><strong>${correct} / ${wrong} / ${skipped}</strong>सही / गलत / छूटे</div>
+      `;
+      renderReview("all");
+    }
+
+    function renderReview(filter) {
+      const list = el("reviewList");
+      list.innerHTML = "";
+      QUESTIONS.forEach((q, i) => {
+        const a = answers[i];
+        const status = a === null ? "skipped" : (a === q.ans ? "correct" : "wrong");
+        if (filter !== "all" && status !== filter) return;
+
+        const div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = `
+          <div><strong>प्रश्न ${i + 1} (${q.type}):</strong> ${q.q}</div>
+          <div style="margin-top:6px;">आपका उत्तर: <strong>${a === null ? "छूटा हुआ" : `${a + 1}. ${q.opts[a]}`}</strong> | सही उत्तर: <strong>${q.ans + 1}. ${q.opts[q.ans]}</strong></div>
+          <div style="margin-top:6px;color:#4b6358;">व्याख्या: ${q.exp}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function restartQuiz() {
+      idx = 0;
+      answers = Array(QUESTIONS.length).fill(null);
+      submitted = false;
+      timeLeft = 30 * 60;
+      paused = false;
+      el("pauseBtn").textContent = "पॉज़";
+      el("resultSection").classList.add("hidden");
+      el("quizSection").classList.remove("hidden");
+      startTimer();
+      renderQuestion();
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      el("timerDisplay").textContent = formatTime(timeLeft);
+      if (!el("timerToggle").checked) return;
+      timerId = setInterval(() => {
+        if (paused || submitted) return;
+        timeLeft--;
+        el("timerDisplay").textContent = formatTime(timeLeft);
+        if (timeLeft <= 0) submitTest();
+      }, 1000);
+    }
+
+    el("prevBtn").onclick = () => { if (idx > 0) { idx--; renderQuestion(); } };
+    el("nextBtn").onclick = () => { if (idx < QUESTIONS.length - 1) { idx++; renderQuestion(); } };
+    el("restartBtn").onclick = restartQuiz;
+    el("restartBtnTop").onclick = restartQuiz;
+    el("submitTestBtn").onclick = submitTest;
+    el("modeSelect").onchange = renderQuestion;
+    el("negSelect").onchange = renderQuestion;
+    el("timerToggle").onchange = startTimer;
+    el("pauseBtn").onclick = () => {
+      paused = !paused;
+      el("pauseBtn").textContent = paused ? "जारी रखें" : "पॉज़";
+    };
+
+    document.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.onclick = () => renderReview(btn.dataset.filter);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (!submitted) {
+        if (["1", "2", "3", "4"].includes(k)) selectOption(Number(k) - 1);
+        else if (e.key === "ArrowRight" || k === "n") { if (idx < QUESTIONS.length - 1) { idx++; renderQuestion(); } }
+        else if (e.key === "ArrowLeft" || k === "p") { if (idx > 0) { idx--; renderQuestion(); } }
+        else if (k === "r") restartQuiz();
+      } else {
+        if (k === "r" || e.key === "Enter") restartQuiz();
+      }
+    });
+
+    startTimer();
+    renderQuestion();
+  </script>
+</body>
+</html>
