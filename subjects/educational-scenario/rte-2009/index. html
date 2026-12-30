@@ -1,1 +1,42 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTE 2009 — क्विज़ हब</title>
+  <style>
+    body { font-family: "Noto Sans Devanagari", system-ui, sans-serif; background: #eef7f2; color: #0f291e; margin: 0; padding: 18px; }
+    .wrap { max-width: 800px; margin: 0 auto; }
+    header { background: #14532d; color: #fff; padding: 18px 22px; border-radius: 14px; margin-bottom: 16px; }
+    .card { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1.5px solid #cde3d6; border-radius: 12px; padding: 16px; margin-bottom: 12px; text-decoration: none; color: inherit; }
+    .badge { background: #dcfce7; color: #14532d; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+    .back { display: inline-block; margin-top: 10px; color: #14532d; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>RTE 2009 — क्विज़ हब</h1>
+      <p>शैक्षिक परिदृश्य • REET Mains</p>
+    </header>
 
+    <a class="card" href="./test-1.html">
+      <div>
+        <strong>टेस्ट 1</strong>
+        <div style="color:#4b6358;font-size:0.9rem;">RTE 2009 अभ्यास क्विज़</div>
+      </div>
+      <span class="badge">शुरू करें →</span>
+    </a>
+
+    <a class="card" href="./test-2.html">
+      <div>
+        <strong>टेस्ट 2</strong>
+        <div style="color:#4b6358;font-size:0.9rem;">RTE 2009 अभ्यास क्विज़</div>
+      </div>
+      <span class="badge">शुरू करें →</span>
+    </a>
+
+    <a class="back" href="../index.html">← शैक्षिक परिदृश्य</a>
+  </div>
+</body>
+</html>
