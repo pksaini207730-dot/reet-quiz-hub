@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTE-2009 इंटरैक्टिव क्विज़ | REET Mains / NCERT / RBSE</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Devanagari for crisp Hindi typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      background-color: #f0fdf4;
+      color: #064e3b;
+    }
+    .option-btn {
+      transition: all 0.18s ease-in-out;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(6, 95, 70, 0.12);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar for question palette */
+    .palette-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .palette-scroll::-webkit-scrollbar-thumb {
+      background-color: #a7f3d0;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#f0fdf4] text-emerald-950 selection:bg-emerald-200">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-[#065f46] to-[#047857] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-wide">RTE-2009 इंटरैक्टिव क्विज़</h1>
+        <p class="text-xs sm:text-sm text-emerald-100">REET Mains / NCERT / RBSE • धींधवाल पब्लिकेशन (पृष्ठ 66-67)</p>
+      </div>
+      <!-- Header Controls (Shown during active quiz) -->
+      <div id="headerControls" class="hidden flex items-center gap-2 sm:gap-3">
+        <!-- Timer Display -->
+        <div id="timerBox" class="hidden flex items-center gap-1.5 bg-emerald-900/60 border border-emerald-400/40 px-3 py-1.5 rounded-lg text-sm font-semibold">
+          <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+          </svg>
+          <span id="timerText">30:00</span>
+          <button id="pauseBtn" type="button" title="टाइमर रोकें/चलाएँ" class="ml-1 text-xs bg-emerald-700 hover:bg-emerald-600 px-1.5 py-0.5 rounded">
+            रोकें
+          </button>
+        </div>
+        <button id="homeBtn" type="button" class="text-xs sm:text-sm bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg font-medium transition">
+          मुख्य पृष्ठ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-4xl w-full mx-auto px-4 py-6 flex-grow">
+
+    <!-- 1. START / SETUP SCREEN -->
+    <section id="setupScreen" class="bg-white rounded-2xl shadow-lg border border-emerald-100 p-6 sm:p-8 fade-in">
+      <div class="text-center mb-6">
+        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mb-3">
+          कुल 30 नए वस्तुनिष्ठ प्रश्न (MCQs)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#065f46] mb-2">
+          निःशुल्क एवं अनिवार्य बाल शिक्षा का अधिकार अधिनियम-2009
+        </h2>
+        <p class="text-sm sm:text-base text-gray-600">
+          तथ्यात्मक, कथन-कारण, सुमेलन एवं असत्य कथन पर आधारित अभ्यास सेट
+        </p>
+      </div>
+
+      <!-- Setup Options Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <!-- Mode Selection -->
+        <div class="bg-[#f0fdf4] border border-emerald-200 rounded-xl p-4">
+          <label class="block text-sm font-bold text-[#065f46] mb-2.5">क्विज़ मोड चुनें:</label>
+          <div class="flex flex-col gap-2">
+            <label class="flex items-start gap-2.5 cursor-pointer bg-white p-3 rounded-lg border border-emerald-200 hover:border-emerald-500 transition">
+              <input type="radio" name="quizMode" value="practice" checked class="mt-1 accent-[#065f46]" />
+              <div>
+                <div class="font-semibold text-sm text-emerald-950">प्रैक्टिस मोड</div>
+                <div class="text-xs text-gray-600">हर प्रश्न पर तुरंत सही/गलत, व्याख्या और पृष्ठ संदर्भ दिखाएगा।</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer bg-white p-3 rounded-lg border border-emerald-200 hover:border-emerald-500 transition">
+              <input type="radio" name="quizMode" value="test" class="mt-1 accent-[#065f46]" />
+              <div>
+                <div class="font-semibold text-sm text-emerald-950">टेस्ट मोड</div>
+                <div class="text-xs text-gray-600">परीक्षा जैसा अनुभव; उत्तर और व्याख्या अंत में सबमिट करने पर दिखेंगे।</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Timer & Negative Marking -->
+        <div class="bg-[#f0fdf4] border border-emerald-200 rounded-xl p-4 flex flex-col justify-between gap-4">
+          <div>
+            <label class="block text-sm font-bold text-[#065f46] mb-2">नेगेटिव मार्किंग:</label>
+            <select id="negMarkingSelect" class="w-full bg-white border border-emerald-300 text-emerald-950 rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="0.33" selected>चालू: -0.33 अंक (REET / RPSC पैटर्न)</option>
+              <option value="0.25">चालू: -0.25 अंक (1/4 नेगेटिव)</option>
+              <option value="0">बंद: 0 अंक (कोई नेगेटिव मार्किंग नहीं)</option>
+            </select>
+            <p class="text-xs text-gray-600 mt-1">सही पर +1 अंक, बिना प्रयास पर 0 अंक।</p>
+          </div>
+
+          <div class="flex items-center justify-between bg-white px-3 py-2.5 rounded-lg border border-emerald-200">
+            <div>
+              <div class="text-sm font-semibold text-emerald-950">काउंटडाउन टाइमर (30 मिनट)</div>
+              <div class="text-xs text-gray-500">वैकल्पिक, क्विज़ के दौरान रोका जा सकता है</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="timerToggle" type="checkbox" checked class="sr-only peer" />
+              <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-[#047857] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keyboard Shortcuts Preview -->
+      <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 mb-6 text-xs sm:text-sm text-emerald-900">
+        <div class="font-bold mb-1.5 text-[#065f46]">कीबोर्ड शॉर्टकट गाइड:</div>
+        <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+          <span><kbd class="px-1.5 py-0.5 bg-white border border-emerald-300 rounded font-mono text-xs">1</kbd>–<kbd class="px-1.5 py-0.5 bg-white border border-emerald-300 rounded font-mono text-xs">4</kbd> विकल्प चुनें</span>
+          <span><kbd class="px-1.5 py-0.5 bg-white border border-emerald-300 rounded font-mono text-xs">→</kbd> / <kbd class="px-1.5 py-0.5 bg-white border border-emerald-300 rounded font-mono text-xs">n</kbd> अगला प्रश्न</span>
+          <span><kbd class="px-1.5 py-0.5 bg-white border border-emerald-300 rounded font-mono text-xs">←</kbd> / <kbd class="px-1.5 py-0.5 bg-white border border-emerald-300 rounded font-mono text-xs">p</kbd> पिछला प्रश्न</span>
+          <span><kbd class="px-1.5 py-0.5 bg-white border border-emerald-300 rounded font-mono text-xs">Enter</kbd> सबमिट / रिव्यू</span>
+          <span><kbd class="px-1.5 py-0.5 bg-white border border-emerald-300 rounded font-mono text-xs">r</kbd> दोबारा शुरू करें</span>
+        </div>
+      </div>
+
+      <button id="startBtn" type="button" class="w-full py-3.5 bg-[#065f46] hover:bg-[#047857] text-white font-bold text-lg rounded-xl shadow-md transition transform active:scale-[0.99]">
+        क्विज़ शुरू करें
+      </button>
+    </section>
+
+    <!-- 2. QUIZ SCREEN -->
+    <section id="quizScreen" class="hidden space-y-4 fade-in">
+      <!-- Status & Progress Bar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm mb-2">
+          <div class="flex items-center gap-2">
+            <span id="modeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">प्रैक्टिस मोड</span>
+            <span id="negBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">नेगेटिव: -0.33</span>
+          </div>
+          <div class="font-bold text-[#065f46]">
+            प्रश्न <span id="currentQNum">1</span> / <span id="totalQNum">30</span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-[#047857] to-emerald-500 transition-all duration-300" style="width: 3.33%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl shadow-lg border border-emerald-100 p-5 sm:p-7">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <h2 id="questionText" class="text-base sm:text-lg font-bold text-emerald-950 leading-relaxed whitespace-pre-line"></h2>
+        </div>
+
+        <!-- Options List -->
+        <div id="optionsContainer" class="space-y-3 mb-5"></div>
+
+        <!-- Instant Feedback Box (Practice Mode Only) -->
+        <div id="explanationBox" class="hidden rounded-xl p-4 border text-sm leading-relaxed mb-5">
+          <div id="feedbackTitle" class="font-bold mb-1"></div>
+          <p id="explanationText" class="text-gray-800 mb-1.5"></p>
+          <p id="sourceText" class="text-xs font-semibold text-emerald-800"></p>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-emerald-100">
+          <button id="prevBtn" type="button" class="px-4 py-2.5 rounded-xl border border-emerald-300 bg-white hover:bg-emerald-50 text-[#065f46] font-semibold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+            ← पिछला प्रश्न
+          </button>
+
+          <button id="clearChoiceBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 border border-gray-200 transition">
+            चयन हटाएँ
+          </button>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="submitQuizBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-sm transition">
+              क्विज़ सबमिट करें
+            </button>
+            <button id="nextBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#065f46] hover:bg-[#047857] text-white font-semibold text-sm shadow-sm transition">
+              अगला प्रश्न →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Question Palette -->
+      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="text-xs font-bold text-[#065f46]">प्रश्न पैलेट (सीधे जाएँ):</span>
+          <span class="text-xs text-gray-500">प्रयास किए गए: <strong id="attemptedCount" class="text-emerald-800">0</strong> / 30</span>
+        </div>
+        <div id="questionPalette" class="flex flex-wrap gap-1.5 palette-scroll"></div>
+      </div>
+
+      <!-- Compact Keyboard Shortcut Bar -->
+      <div class="text-center text-xs text-emerald-800/80 bg-emerald-50 border border-emerald-100 rounded-xl py-2 px-3">
+        शॉर्टकट: <strong class="font-mono">1-4</strong> विकल्प | <strong class="font-mono">← / p</strong> पिछला | <strong class="font-mono">→ / n</strong> अगला | <strong class="font-mono">Enter</strong> सबमिट
+      </div>
+    </section>
+
+    <!-- 3. RESULT & REVIEW SCREEN -->
+    <section id="resultScreen" class="hidden space-y-6 fade-in">
+      <!-- Score Card -->
+      <div class="bg-white rounded-2xl shadow-lg border border-emerald-100 p-6 sm:p-8 text-center">
+        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+          परिणाम सारांश
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#065f46] mb-1">
+          आपका स्कोर: <span id="finalScore">0</span> / 30
+        </h2>
+        <p id="finalRemark" class="text-sm text-gray-600 mb-6"></p>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+          <div class="bg-[#f0fdf4] border border-emerald-200 rounded-xl p-3">
+            <div class="text-xs text-gray-600 font-medium">प्रतिशत</div>
+            <div id="statPercent" class="text-xl font-extrabold text-[#065f46]">0%</div>
+          </div>
+          <div class="bg-[#f0fdf4] border border-emerald-200 rounded-xl p-3">
+            <div class="text-xs text-gray-600 font-medium">सटीकता (Accuracy)</div>
+            <div id="statAccuracy" class="text-xl font-extrabold text-[#047857]">0%</div>
+          </div>
+          <div class="bg-green-50 border border-green-200 rounded-xl p-3">
+            <div class="text-xs text-green-700 font-medium">सही</div>
+            <div id="statCorrect" class="text-xl font-extrabold text-green-700">0</div>
+          </div>
+          <div class="bg-red-50 border border-red-200 rounded-xl p-3">
+            <div class="text-xs text-red-700 font-medium">गलत</div>
+            <div id="statWrong" class="text-xl font-extrabold text-red-700">0</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-gray-50 border border-gray-200 rounded-xl p-3">
+            <div class="text-xs text-gray-600 font-medium">छूटे हुए</div>
+            <div id="statSkipped" class="text-xl font-extrabold text-gray-700">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="restartBtn" type="button" class="px-6 py-3 bg-[#065f46] hover:bg-[#047857] text-white font-bold rounded-xl shadow-md transition">
+            दोबारा प्रयास करें (Restart)
+          </button>
+          <button id="backToSetupBtn" type="button" class="px-6 py-3 bg-white hover:bg-emerald-50 text-[#065f46] border border-emerald-300 font-bold rounded-xl transition">
+            सेटिंग्स बदलें
+          </button>
+        </div>
+      </div>
+
+      <!-- Review Section with Filters -->
+      <div class="bg-white rounded-2xl shadow-lg border border-emerald-100 p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-emerald-100">
+          <h3 class="text-lg font-bold text-[#065f46]">उत्तर समीक्षा (Review)</h3>
+          <div class="flex flex-wrap gap-2" id="filterButtons">
+            <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#065f46] text-white">सभी (30)</button>
+            <button data-filter="correct" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-800">सही</button>
+            <button data-filter="wrong" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-red-100 hover:text-red-800">गलत</button>
+            <button data-filter="skipped" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-amber-100 hover:text-amber-800">छूटे हुए</button>
+          </div>
+        </div>
+        <div id="reviewList" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Confirm Modal (No browser alert/confirm used) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-emerald-100 fade-in">
+      <h3 class="text-lg font-bold text-[#065f46] mb-2">क्विज़ सबमिट करें?</h3>
+      <p id="confirmModalText" class="text-sm text-gray-600 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelSubmitBtn" type="button" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-semibold hover:bg-gray-50">
+          रद्द करें
+        </button>
+        <button id="confirmSubmitBtn" type="button" class="px-4 py-2 rounded-lg bg-[#065f46] hover:bg-[#047857] text-white text-sm font-semibold">
+          हाँ, सबमिट करें
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center text-xs text-emerald-800/70 py-4 border-t border-emerald-100 bg-white/60">
+    RTE-2009 अभ्यास क्विज़ • स्रोत: धींधवाल पब्लिकेशन (पृष्ठ 66-67) • REET Mains / NCERT / RBSE
+  </footer>
+
+  <script>
+    // =========================================================================
+    // QUIZ DATA (All 30 MCQs strictly from provided notes)
+    // =========================================================================
+    const quizData = [
+      {
+        q: "2 दिसम्बर, 2002 को भारतीय संविधान में कौन-सा संशोधन करके शिक्षा को 'मौलिक अधिकार' बनाया गया?",
+        options: ["84वाँ संशोधन", "85वाँ संशोधन", "86वाँ संशोधन", "91वाँ संशोधन"],
+        answer: 2,
+        explanation: "2 दिसम्बर, 2002 को संविधान में 86वाँ संशोधन किया गया और भाग 3 के अनुच्छेद 21(क) के तहत शिक्षा को मौलिक अधिकार बना दिया गया।",
+        source: "पृष्ठ 66 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "संविधान के किस भाग और अनुच्छेद के अंतर्गत शिक्षा को मौलिक अधिकार का दर्जा दिया गया है?",
+        options: ["भाग 4, अनुच्छेद 45", "भाग 3, अनुच्छेद 21(क)", "भाग 4(क), अनुच्छेद 51(क)", "भाग 3, अनुच्छेद 19(क)"],
+        answer: 1,
+        explanation: "86वें संविधान संशोधन (2002) द्वारा भाग 3 के अनुच्छेद 21(क) के तहत शिक्षा को मौलिक अधिकार बनाया गया।",
+        source: "पृष्ठ 66 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "RTE अधिनियम-2009 में 'अनिवार्य' शब्द का क्या अर्थ है?",
+        options: ["माता-पिता द्वारा अनिवार्य रूप से ट्यूशन लगवाना", "बच्चों की शिक्षा पर एक भी रुपया खर्च न होना", "समुचित सरकार द्वारा बालक के दाखिल/प्रवेश, उपस्थिति और प्रारम्भिक शिक्षा की पूर्णता को सुनिश्चित करना", "निजी विद्यालयों में 50% सीटें आरक्षित करना"],
+        answer: 2,
+        explanation: "RTE-2009 के अनुसार 'अनिवार्य' का अर्थ है कि समुचित सरकार बालक के दाखिल/प्रवेश, उपस्थिति और प्रारम्भिक शिक्षा की पूर्णता को सुनिश्चित करेगी।",
+        source: "पृष्ठ 66 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "निःशुल्क एवं अनिवार्य बाल शिक्षा अधिकार बिल 2009 भारतीय संसद में सबसे पहले कहाँ और कब पारित हुआ?",
+        options: ["लोकसभा में 4 अगस्त, 2009 को", "राज्यसभा में 20 जुलाई, 2009 को", "लोकसभा में 20 जुलाई, 2009 को", "राज्यसभा में 26 अगस्त, 2009 को"],
+        answer: 1,
+        explanation: "यह बिल सबसे पहले राज्यसभा में 20 जुलाई, 2009 को पारित हुआ, इसके बाद 4 अगस्त, 2009 को लोकसभा द्वारा पारित किया गया।",
+        source: "पृष्ठ 66 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "राष्ट्रपति महोदय द्वारा निःशुल्क एवं अनिवार्य बाल शिक्षा अधिकार अधिनियम-2009 पर हस्ताक्षर कब किए गए?",
+        options: ["20 जुलाई, 2009", "4 अगस्त, 2009", "26 अगस्त, 2009", "27 अगस्त, 2009"],
+        answer: 2,
+        explanation: "26 अगस्त, 2009 को राष्ट्रपति महोदय द्वारा इस पर हस्ताक्षर किए गए और 27 अगस्त, 2009 को इसे भारत के गजट पत्र में प्रकाशित किया गया।",
+        source: "पृष्ठ 66 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "भारत गणराज्य के किस वर्ष में और किस अधिनियम संख्या के रूप में RTE-2009 अधिनियमित किया गया?",
+        options: ["59वें वर्ष में अधिनियम संख्या 34वाँ", "60वें वर्ष में अधिनियम संख्या 35वाँ", "60वें वर्ष में अधिनियम संख्या 38वाँ", "61वें वर्ष में अधिनियम संख्या 35वाँ"],
+        answer: 1,
+        explanation: "यह अधिनियम भारत गणराज्य के 60वें वर्ष में अधिनियम संख्या 35वाँ अधिनियमित किया गया।",
+        source: "पृष्ठ 66 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "मूल RTE अधिनियम-2009 में कितने अध्याय, धाराएँ और अनुसूचियाँ शामिल थीं?",
+        options: ["7 अध्याय, 38 धाराएँ, 1 अनुसूची", "7 अध्याय, 39 धाराएँ, 1 अनुसूची", "8 अध्याय, 38 धाराएँ, 2 अनुसूचियाँ", "6 अध्याय, 35 धाराएँ, 1 अनुसूची"],
+        answer: 0,
+        explanation: "मूल RTE एक्ट में 7 अध्याय, 38 धाराएँ और 1 अनुसूची शामिल थी। 2012 के संशोधन के बाद वर्तमान में 39 धाराएँ हैं।",
+        source: "पृष्ठ 66 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "निम्नलिखित में से किस वर्ष के संशोधन द्वारा RTE-2009 में एक नई धारा 39 जोड़ी गई?",
+        options: ["संशोधन अधिनियम 2012", "संशोधन अधिनियम 2017", "संशोधन अधिनियम 2019", "संशोधन अधिनियम 2022"],
+        answer: 0,
+        explanation: "संशोधन अधिनियम 2012 द्वारा धारा 1, 2, 3, 21, 22 व 25 में संशोधन किया गया तथा एक नई धारा 39 जोड़ी गई।",
+        source: "पृष्ठ 66 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "सुमेलित कीजिए (RTE-2009 में हुए संशोधन):\nA. संशोधन 2012 — 1. धारा 23 में संशोधन\nB. संशोधन 2017 — 2. अनुसूची में संशोधन\nC. संशोधन 2019 — 3. धारा 16 व 38 में संशोधन\nD. संशोधन 2022 — 4. धारा 39 जोड़ी गई",
+        options: ["A-4, B-1, C-3, D-2", "A-1, B-4, C-3, D-2", "A-4, B-3, C-1, D-2", "A-2, B-1, C-3, D-4"],
+        answer: 0,
+        explanation: "2012 में नई धारा 39 जोड़ी गई, 2017 में धारा 23, 2019 में धारा 16 व 38 तथा 2022 में अनुसूची में संशोधन किया गया।",
+        source: "पृष्ठ 66 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "RTE अधिनियम-2009 के अनुसार 6 वर्ष से कम आयु वाले बालकों की शिक्षा के लिए प्री-स्कूल की व्यवस्था कौन करेगा?",
+        options: ["केन्द्र सरकार", "राज्य सरकार", "स्थानीय प्राधिकारी", "निजी विद्यालय संघ"],
+        answer: 1,
+        explanation: "नोट्स के अनुसार, 6 वर्ष से कम आयु वाले बालकों की शिक्षा के लिए राज्य सरकार प्री-स्कूल की व्यवस्था करेगी।",
+        source: "पृष्ठ 66 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "राजस्थान निःशुल्क एवं अनिवार्य बाल शिक्षा का अधिकार नियमावली 2011 गजट में कब प्रकाशित हुई और कब लागू हुई?",
+        options: ["29 मार्च 2011 को प्रकाशित, 1 अप्रैल 2011 को लागू", "26 मार्च 2011 को प्रकाशित, 1 अप्रैल 2011 को लागू", "1 अप्रैल 2011 को प्रकाशित, 1 मई 2011 को लागू", "27 अगस्त 2010 को प्रकाशित, 1 अप्रैल 2011 को लागू"],
+        answer: 0,
+        explanation: "राजस्थान RTE नियमावली 2011 को 29 मार्च, 2011 को गजट में प्रकाशित किया गया और 1 अप्रैल, 2011 को लागू किया गया।",
+        source: "पृष्ठ 66 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "निःशुल्क एवं अनिवार्य बाल शिक्षा का अधिकार (संशोधन) अधिनियम 2012 किस माह में लागू हुआ?",
+        options: ["अप्रैल 2012", "मई 2012", "जून 2012", "जुलाई 2012"],
+        answer: 2,
+        explanation: "नोट्स के अनुसार संशोधन अधिनियम 2012 जून 2012 में लागू हुआ था।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "RTE-2009 का सबसे छोटा अध्याय और सबसे बड़ा अध्याय क्रमशः कौन-से हैं?",
+        options: ["अध्याय 1 और अध्याय 4", "अध्याय 5 और अध्याय 4", "अध्याय 1 और अध्याय 3", "अध्याय 2 और अध्याय 4"],
+        answer: 0,
+        explanation: "अध्याय-1 'प्रारम्भिक' (धारा 1 व 2) सबसे छोटा अध्याय है और अध्याय-4 'विद्यालयों एवं शिक्षकों के उत्तरदायित्व' (धारा 12 से 28) सबसे बड़ा अध्याय है।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "अध्याय-5 (प्रारम्भिक शिक्षा का पाठ्यक्रम एवं उसका पूरा किया जाना) में कौन-सी धाराएँ शामिल हैं?",
+        options: ["धारा 27 व धारा 28", "धारा 29 व धारा 30", "धारा 31 व धारा 32", "धारा 35 से 38"],
+        answer: 1,
+        explanation: "अध्याय-5 में धारा 29 व धारा 30 शामिल हैं।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "सुमेलित कीजिए (अध्याय व धाराएँ):\nA. अध्याय 2 — 1. धारा 6 से 11\nB. अध्याय 3 — 2. धारा 3 से 5\nC. अध्याय 6 — 3. धारा 35 से 38\nD. अध्याय 7 — 4. धारा 31 से 34",
+        options: ["A-2, B-1, C-4, D-3", "A-1, B-2, C-4, D-3", "A-2, B-1, C-3, D-4", "A-4, B-1, C-2, D-3"],
+        answer: 0,
+        explanation: "अध्याय 2 (धारा 3-5), अध्याय 3 (धारा 6-11), अध्याय 6 (धारा 31-34), और अध्याय 7 (धारा 35-38)।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "असत्य कथन का चयन कीजिए (धारा-1 के संदर्भ में):",
+        options: ["अनुच्छेद 370 हटाने के बाद यह अधिनियम जम्मू-कश्मीर व लद्दाख केन्द्र शासित प्रदेशों पर भी लागू है।", "यह अधिनियम 1 अप्रैल, 2010 को देशभर में लागू हुआ।", "धारा 1(5) के अनुसार यह अधिनियम मदरसों और वैदिक पाठशालाओं पर भी अनिवार्य रूप से लागू होता है।", "धारा 1 में संक्षिप्त नाम, विस्तार और प्रारंभ का उल्लेख है।"],
+        answer: 2,
+        explanation: "धारा 1(5) के अनुसार इस अधिनियम की कोई बात मदरसों, वैदिक पाठशालाओं और मुख्यतः धार्मिक शिक्षा प्रदान करने वाली शैक्षणिक संस्थाओं पर लागू नहीं होगी।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "धारा 1(4) के अनुसार RTE अधिनियम के उपबंध संविधान के किन अनुच्छेदों के उपबंधों के अधीन रहते हुए लागू होंगे?",
+        options: ["अनुच्छेद 14 और 15", "अनुच्छेद 29 और 30", "अनुच्छेद 45 और 46", "अनुच्छेद 19 और 20"],
+        answer: 1,
+        explanation: "धारा 1(4) के अनुसार संविधान के अनुच्छेद 29 और अनुच्छेद 30 के उपबंधों के अधीन रहते हुए इस अधिनियम के उपबंध लागू होंगे।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "धारा-2(क) के अनुसार 'समुचित सरकार' में कौन शामिल है?",
+        options: ["केवल राज्य सरकार", "केवल केन्द्र सरकार", "केन्द्र सरकार, राज्य सरकार व संघ राज्य क्षेत्र की सरकार", "केवल स्थानीय प्राधिकारी और राज्य सरकार"],
+        answer: 2,
+        explanation: "धारा 2(क) में 'समुचित सरकार' से अभिप्रेत केन्द्र सरकार, राज्य सरकार व संघ राज्य क्षेत्र की सरकार है।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "RTE-2009 की धारा-2(ख) में किसकी परिभाषा दी गई है?",
+        options: ["बालक", "प्रति व्यक्ति फीस (कैपिटेशन फीस)", "प्रारम्भिक शिक्षा", "अनुवीक्षण प्रक्रिया"],
+        answer: 1,
+        explanation: "धारा 2(ख) में प्रति व्यक्ति फीस (कैपिटेशन फीस) को परिभाषित किया गया है।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "धारा-2 के अनुसार निम्नलिखित में से कौन-सा युग्म सही सुमेलित नहीं है?",
+        options: ["धारा 2(ग) — बालक (6 से 14 वर्ष)", "धारा 2(च) — प्रारम्भिक शिक्षा (कक्षा 1 से 8)", "धारा 2(ट) — संरक्षक", "धारा 2(ण) — अनुवीक्षण प्रक्रिया"],
+        answer: 2,
+        explanation: "धारा 2(ट) में 'माता-पिता' की परिभाषा है, जबकि 'संरक्षक' की परिभाषा धारा 2(छ) में दी गई है।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "कथन (A): धारा 2(घ) में 'अलाभित समूह का बालक' को परिभाषित किया गया है।\nकारण (R): इसमें केवल अनुसूचित जाति और अनुसूचित जनजाति के बालक ही शामिल हैं, अन्य पिछड़े वर्ग या लिंग/भाषाई कारणों से अलाभित बालक नहीं।",
+        options: ["A और R दोनों सत्य हैं तथा R, A की सही व्याख्या है।", "A और R दोनों सत्य हैं परन्तु R, A की सही व्याख्या नहीं है।", "A सत्य है परन्तु R असत्य है।", "A असत्य है परन्तु R सत्य है।"],
+        answer: 2,
+        explanation: "धारा 2(घ) में SC, ST के साथ-साथ सामाजिक व शैक्षिक रूप से पिछड़े वर्ग तथा सामाजिक, सांस्कृतिक, आर्थिक, भौगोलिक, भाषाई, लिंग आदि कारणों से अलाभित समूह के बालक भी शामिल हैं।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "धारा-2(ङ) के अनुसार 'दुर्बल वर्ग का बालक' से क्या अभिप्रेत है?",
+        options: ["ऐसे माता-पिता या संरक्षक का बालक जिसकी वार्षिक आय समुचित सरकार द्वारा विनिर्दिष्ट न्यूनतम सीमा से कम है।", "केवल बीपीएल कार्डधारी परिवारों के बालक।", "केवल सरकारी विद्यालयों में पढ़ने वाले बालक।", "6 वर्ष से कम आयु के बालक।"],
+        answer: 0,
+        explanation: "धारा 2(ङ) के अनुसार दुर्बल वर्ग के बालक से अभिप्रेत ऐसे माता-पिता या संरक्षक का बालक है जिसकी वार्षिक आय समुचित सरकार द्वारा अधिसूचना द्वारा विनिर्दिष्ट न्यूनतम सीमा से कम है।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "RTE-2009 की धारा-2(ट) के अनुसार 'माता-पिता' की परिभाषा में कौन शामिल है?",
+        options: ["केवल प्राकृतिक माता-पिता", "केवल दत्तक माता-पिता", "प्राकृतिक या सौतेला या दत्तक पिता या माता", "न्यायालय द्वारा नियुक्त संरक्षक"],
+        answer: 2,
+        explanation: "धारा 2(ट) के अनुसार माता-पिता से किसी बालक का प्राकृतिक या सौतेला या दत्तक पिता या माता अभिप्रेत है।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "धारा-2(ढ) के अनुसार RTE अधिनियम में विद्यालय कितने प्रकार के बताए गए हैं?",
+        options: ["दो प्रकार", "तीन प्रकार", "चार प्रकार", "पाँच प्रकार"],
+        answer: 2,
+        explanation: "धारा 2(ढ) में चार प्रकार के विद्यालय बताए गए हैं: (i) निजी विद्यालय, (ii) सरकारी विद्यालय, (iii) अनुदानित विद्यालय, और (iv) विनिर्दिष्ट प्रवर्ग का विद्यालय।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "निम्नलिखित में से कौन-सा विद्यालय 'विनिर्दिष्ट प्रवर्ग के विद्यालय' की श्रेणी में नहीं आता?",
+        options: ["केन्द्रीय विद्यालय", "नवोदय विद्यालय", "सैनिक विद्यालय", "अनुदानित निजी विद्यालय"],
+        answer: 3,
+        explanation: "विनिर्दिष्ट प्रवर्ग के विद्यालयों में केन्द्रीय विद्यालय, नवोदय विद्यालय और सैनिक विद्यालय शामिल हैं; अनुदानित विद्यालय अलग श्रेणी (iii) है।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "'किसी अनिश्चित पद्धति से भिन्न दूसरों पर अधिमानता में किसी बालक के प्रवेश के लिए चयन की पद्धति' को धारा-2(ण) में क्या कहा गया है?",
+        options: ["प्रवेश परीक्षा", "अनुवीक्षण प्रक्रिया", "कैपिटेशन प्रक्रिया", "मूल्यांकन पद्धति"],
+        answer: 1,
+        explanation: "धारा 2(ण) के अनुसार इसे 'अनुवीक्षण प्रक्रिया' (Screening Procedure) कहा गया है।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "अध्याय-2 की धारा-3(1) के अनुसार 6 से 14 वर्ष तक के प्रत्येक बालक को कहाँ निःशुल्क और अनिवार्य शिक्षा का अधिकार होगा?",
+        options: ["केवल जिला मुख्यालय के विद्यालय में", "केवल निजी विद्यालय में", "किसी आसपास के विद्यालय में", "केवल केन्द्रीय विद्यालय में"],
+        answer: 2,
+        explanation: "धारा 3(1) के अनुसार 6-14 वर्ष तक की आयु वर्ग के प्रत्येक बालक को प्रारम्भिक शिक्षा पूरी होने तक किसी आसपास के विद्यालय में निःशुल्क और अनिवार्य शिक्षा का अधिकार होगा।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "धारा-3(2) में निःशक्त बालकों की परिभाषा के लिए किस अधिनियम का संदर्भ दिया गया है?",
+        options: ["निःशक्त व्यक्ति अधिनियम, 1995", "निःशक्त व्यक्ति अधिनियम, 2005", "बाल अधिकार संरक्षण अधिनियम, 2005", "निःशक्त व्यक्ति अधिनियम, 2016"],
+        answer: 0,
+        explanation: "धारा 3(2) में निःशक्त व्यक्ति (समान अवसर, अधिकार संरक्षण और पूर्ण भागीदारी) अधिनियम, 1995 की धारा 2 के खंड (झ) का संदर्भ दिया गया है।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "कथन (A): RTE-2009 में 'निःशुल्क' का अर्थ है कि बच्चों की शिक्षा पर एक भी रुपया खर्च नहीं होना चाहिए।\nकारण (R): धारा 3(2) के अनुसार कोई भी बालक किसी प्रकार की फीस/प्रभार/व्यय का भुगतान करने का दायी नहीं होगा।",
+        options: ["A और R दोनों सत्य हैं तथा R, A की सही व्याख्या है।", "A और R दोनों सत्य हैं परन्तु R, A की सही व्याख्या नहीं है।", "A सत्य है परन्तु R असत्य है।", "A असत्य है परन्तु R सत्य है।"],
+        answer: 0,
+        explanation: "दोनों कथन सत्य हैं और धारा 3(2) सीधे तौर पर निःशुल्क शिक्षा के प्रावधान की पुष्टि करती है।",
+        source: "पृष्ठ 66 व 67 (धींधवाल पब्लिकेशन)"
+      },
+      {
+        q: "धारा-2(ख) के अनुसार विद्यालय द्वारा अधिसूचित फीस से भिन्न किसी प्रकार का संदान, अभिदाय अथवा संदाय क्या कहलाता है?",
+        options: ["अनुवीक्षण शुल्क", "प्रति व्यक्ति फीस (कैपिटेशन फीस)", "विकास शुल्क", "प्रवेश शुल्क"],
+        answer: 1,
+        explanation: "धारा 2(ख) में इसे 'प्रति व्यक्ति फीस (कैपिटेशन फीस)' के रूप में परिभाषित किया गया है।",
+        source: "पृष्ठ 67 (धींधवाल पब्लिकेशन)"
+      }
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    let currentScreen = 'setup'; // 'setup' | 'quiz' | 'result'
+    let quizMode = 'practice';   // 'practice' | 'test'
+    let negMarking = 0.33;
+    let timerEnabled = true;
+    let timerSeconds = 30 * 60;
+    let timerInterval = null;
+    let isPaused = false;
+    let currentIndex = 0;
+    let userAnswers = new Array(quizData.length).fill(null);
+    let currentReviewFilter = 'all';
+
+    // DOM Elements
+    const setupScreen = document.getElementById('setupScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const headerControls = document.getElementById('headerControls');
+    const timerBox = document.getElementById('timerBox');
+    const timerText = document.getElementById('timerText');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const homeBtn = document.getElementById('homeBtn');
+
+    const startBtn = document.getElementById('startBtn');
+    const negMarkingSelect = document.getElementById('negMarkingSelect');
+    const timerToggle = document.getElementById('timerToggle');
+
+    const modeBadge = document.getElementById('modeBadge');
+    const negBadge = document.getElementById('negBadge');
+    const currentQNum = document.getElementById('currentQNum');
+    const totalQNum = document.getElementById('totalQNum');
+    const progressBar = document.getElementById('progressBar');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const explanationBox = document.getElementById('explanationBox');
+    const feedbackTitle = document.getElementById('feedbackTitle');
+    const explanationText = document.getElementById('explanationText');
+    const sourceText = document.getElementById('sourceText');
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const clearChoiceBtn = document.getElementById('clearChoiceBtn');
+    const submitQuizBtn = document.getElementById('submitQuizBtn');
+    const questionPalette = document.getElementById('questionPalette');
+    const attemptedCount = document.getElementById('attemptedCount');
+
+    const confirmModal = document.getElementById('confirmModal');
+    const confirmModalText = document.getElementById('confirmModalText');
+    const cancelSubmitBtn = document.getElementById('cancelSubmitBtn');
+    const confirmSubmitBtn = document.getElementById('confirmSubmitBtn');
+
+    const finalScore = document.getElementById('finalScore');
+    const finalRemark = document.getElementById('finalRemark');
+    const statPercent = document.getElementById('statPercent');
+    const statAccuracy = document.getElementById('statAccuracy');
+    const statCorrect = document.getElementById('statCorrect');
+    const statWrong = document.getElementById('statWrong');
+    const statSkipped = document.getElementById('statSkipped');
+    const reviewList = document.getElementById('reviewList');
+    const restartBtn = document.getElementById('restartBtn');
+    const backToSetupBtn = document.getElementById('backToSetupBtn');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    const optionLabels = ['A', 'B', 'C', 'D'];
+
+    // =========================================================================
+    // INITIALIZATION & TIMER
+    // =========================================================================
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60).toString().padStart(2, '0');
+      const s = (secs % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (!timerEnabled) {
+        timerBox.classList.add('hidden');
+        return;
+      }
+      timerBox.classList.remove('hidden');
+      timerText.textContent = formatTime(timerSeconds);
+      isPaused = false;
+      pauseBtn.textContent = 'रोकें';
+
+      timerInterval = setInterval(() => {
+        if (isPaused || currentScreen !== 'quiz') return;
+        timerSeconds--;
+        timerText.textContent = formatTime(Math.max(0, timerSeconds));
+        if (timerSeconds <= 0) {
+          stopTimer();
+          finishQuiz();
+        }
+      }, 1000);
+    }
+
+    pauseBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? 'चलाएँ' : 'रोकें';
+    });
+
+    function switchScreen(screen) {
+      currentScreen = screen;
+      setupScreen.classList.add('hidden');
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      confirmModal.classList.add('hidden');
+
+      if (screen === 'setup') {
+        setupScreen.classList.remove('hidden');
+        headerControls.classList.add('hidden');
+        stopTimer();
+      } else if (screen === 'quiz') {
+        quizScreen.classList.remove('hidden');
+        headerControls.classList.remove('hidden');
+      } else if (screen === 'result') {
+        resultScreen.classList.remove('hidden');
+        headerControls.classList.remove('hidden');
+        timerBox.classList.add('hidden');
+        stopTimer();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startQuiz() {
+      quizMode = document.querySelector('input[name="quizMode"]:checked').value;
+      negMarking = parseFloat(negMarkingSelect.value);
+      timerEnabled = timerToggle.checked;
+      timerSeconds = 30 * 60;
+      currentIndex = 0;
+      userAnswers = new Array(quizData.length).fill(null);
+
+      modeBadge.textContent = quizMode === 'practice' ? 'प्रैक्टिस मोड' : 'टेस्ट मोड';
+      negBadge.textContent = negMarking > 0 ? `नेगेटिव: -${negMarking}` : 'नेगेटिव मार्किंग: बंद';
+      totalQNum.textContent = quizData.length;
+
+      switchScreen('quiz');
+      startTimer();
+      renderQuestion();
+      renderPalette();
+    }
+
+    // =========================================================================
+    // RENDER QUESTION & OPTIONS
+    // =========================================================================
+    function renderQuestion() {
+      const item = quizData[currentIndex];
+      const selected = userAnswers[currentIndex];
+
+      currentQNum.textContent = currentIndex + 1;
+      progressBar.style.width = `${((currentIndex + 1) / quizData.length) * 100}%`;
+      questionText.textContent = `${currentIndex + 1}. ${item.q}`;
+
+      optionsContainer.innerHTML = '';
+
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border-2 text-sm sm:text-base font-medium';
+
+        let stateClasses = 'bg-white border-emerald-100 hover:border-emerald-400 text-emerald-950';
+        let badgeClasses = 'bg-emerald-50 text-[#065f46] border border-emerald-200';
+
+        if (selected !== null) {
+          if (quizMode === 'practice') {
+            if (idx === item.answer) {
+              stateClasses = 'bg-green-50 border-green-600 text-green-900';
+              badgeClasses = 'bg-green-600 text-white border-green-600';
+            } else if (idx === selected && selected !== item.answer) {
+              stateClasses = 'bg-red-50 border-red-500 text-red-900';
+              badgeClasses = 'bg-red-600 text-white border-red-600';
+            } else {
+              stateClasses = 'bg-gray-50 border-gray-200 text-gray-500';
+              badgeClasses = 'bg-gray-200 text-gray-600';
+            }
+            btn.disabled = true;
+          } else {
+            // Test mode: only highlight selected option
+            if (idx === selected) {
+              stateClasses = 'bg-emerald-50 border-[#065f46] text-[#065f46]';
+              badgeClasses = 'bg-[#065f46] text-white border-[#065f46]';
+            }
+          }
+        }
+
+        btn.className += ` ${stateClasses}`;
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold ${badgeClasses}">
+            ${optionLabels[idx]}
+          </span>
+          <span class="pt-0.5">${optText}</span>
+        `;
+
+        btn.addEventListener('click', () => selectOption(idx));
+        optionsContainer.appendChild(btn);
+      });
+
+      // Explanation box (only in practice mode after answering)
+      if (quizMode === 'practice' && selected !== null) {
+        const isCorrect = selected === item.answer;
+        explanationBox.classList.remove('hidden', 'bg-green-50', 'border-green-300', 'bg-red-50', 'border-red-300');
+        if (isCorrect) {
+          explanationBox.classList.add('bg-green-50', 'border-green-300');
+          feedbackTitle.textContent = '✓ बिल्कुल सही उत्तर!';
+          feedbackTitle.className = 'font-bold mb-1 text-green-800';
+        } else {
+          explanationBox.classList.add('bg-red-50', 'border-red-300');
+          feedbackTitle.textContent = `✗ गलत उत्तर! सही विकल्प: ${optionLabels[item.answer]}`;
+          feedbackTitle.className = 'font-bold mb-1 text-red-800';
+        }
+        explanationText.textContent = `व्याख्या: ${item.explanation}`;
+        sourceText.textContent = `स्रोत संदर्भ: ${item.source}`;
+      } else {
+        explanationBox.classList.add('hidden');
+      }
+
+      // Show clear choice button only in Test Mode when answered
+      if (quizMode === 'test' && selected !== null) {
+        clearChoiceBtn.classList.remove('hidden');
+      } else {
+        clearChoiceBtn.classList.add('hidden');
+      }
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.textContent = currentIndex === quizData.length - 1 ? 'अंतिम प्रश्न (सबमिट)' : 'अगला प्रश्न →';
+      renderPalette();
+    }
+
+    function selectOption(idx) {
+      if (quizMode === 'practice' && userAnswers[currentIndex] !== null) return;
+      userAnswers[currentIndex] = idx;
+      renderQuestion();
+    }
+
+    function renderPalette() {
+      questionPalette.innerHTML = '';
+      let attempted = 0;
+
+      quizData.forEach((item, i) => {
+        const ans = userAnswers[i];
+        if (ans !== null) attempted++;
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.textContent = i + 1;
+        dot.className = 'w-8 h-8 rounded-lg text-xs font-bold border transition';
+
+        if (i === currentIndex) {
+          dot.className += ' ring-2 ring-[#065f46] ring-offset-1';
+        }
+
+        if (ans === null) {
+          dot.className += ' bg-gray-50 border-gray-200 text-gray-600 hover:bg-emerald-50';
+        } else if (quizMode === 'practice') {
+          if (ans === item.answer) {
+            dot.className += ' bg-green-600 border-green-600 text-white';
+          } else {
+            dot.className += ' bg-red-600 border-red-600 text-white';
+          }
+        } else {
+          dot.className += ' bg-[#047857] border-[#047857] text-white';
+        }
+
+        dot.addEventListener('click', () => {
+          currentIndex = i;
+          renderQuestion();
+        });
+        questionPalette.appendChild(dot);
+      });
+
+      attemptedCount.textContent = attempted;
+    }
+
+    // =========================================================================
+    // SUBMIT & RESULT CALCULATION
+    // =========================================================================
+    function openSubmitModal() {
+      const skipped = userAnswers.filter(a => a === null).length;
+      confirmModalText.textContent = skipped > 0
+        ? `आपने ${quizData.length - skipped} प्रश्न हल किए हैं और ${skipped} प्रश्न छोड़े हैं। क्या आप क्विज़ सबमिट करना चाहते हैं?`
+        : 'आपने सभी 30 प्रश्न हल कर लिए हैं। क्या आप अंतिम परिणाम देखना चाहते हैं?';
+      confirmModal.classList.remove('hidden');
+    }
+
+    function finishQuiz() {
+      let correct = 0;
+      let wrong = 0;
+      let skipped = 0;
+
+      quizData.forEach((item, i) => {
+        if (userAnswers[i] === null) skipped++;
+        else if (userAnswers[i] === item.answer) correct++;
+        else wrong++;
+      });
+
+      const rawScore = correct - (wrong * negMarking);
+      const formattedScore = Number.isInteger(rawScore) ? rawScore : rawScore.toFixed(2);
+      const percentage = Math.max(0, (rawScore / quizData.length) * 100).toFixed(1);
+      const attempted = correct + wrong;
+      const accuracy = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : '0.0';
+
+      finalScore.textContent = formattedScore;
+      statPercent.textContent = `${percentage}%`;
+      statAccuracy.textContent = `${accuracy}%`;
+      statCorrect.textContent = correct;
+      statWrong.textContent = wrong;
+      statSkipped.textContent = skipped;
+
+      if (percentage >= 85) finalRemark.textContent = 'शानदार तैयारी! RTE-2009 पर आपकी पकड़ बहुत मज़बूत है।';
+      else if (percentage >= 65) finalRemark.textContent = 'अच्छा प्रदर्शन! थोड़ी और प्रैक्टिस से आप पूर्ण अंक प्राप्त कर सकते हैं।';
+      else finalRemark.textContent = 'गलत व छूटे हुए प्रश्नों की व्याख्या पुनः पढ़ें और दोबारा प्रयास करें।';
+
+      currentReviewFilter = 'all';
+      updateFilterButtonsUI();
+      renderReviewList();
+      switchScreen('result');
+    }
+
+    function updateFilterButtonsUI() {
+      filterButtons.forEach(btn => {
+        const f = btn.getAttribute('data-filter');
+        if (f === currentReviewFilter) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#065f46] text-white';
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-emerald-100 hover:text-emerald-900';
+        }
+      });
+    }
+
+    function renderReviewList() {
+      reviewList.innerHTML = '';
+      let shown = 0;
+
+      quizData.forEach((item, i) => {
+        const ans = userAnswers[i];
+        const status = ans === null ? 'skipped' : (ans === item.answer ? 'correct' : 'wrong');
+
+        if (currentReviewFilter !== 'all' && currentReviewFilter !== status) return;
+        shown++;
+
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border p-4 text-sm ' + (
+          status === 'correct' ? 'bg-green-50/50 border-green-200' :
+          status === 'wrong' ? 'bg-red-50/50 border-red-200' :
+          'bg-amber-50/40 border-amber-200'
+        );
+
+        const badge = status === 'correct'
+          ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-green-100 text-green-800">सही (+1)</span>'
+          : status === 'wrong'
+          ? `<span class="px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800">गलत (${negMarking > 0 ? '-' + negMarking : '0'})</span>`
+          : '<span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800">छूटा हुआ (0)</span>';
+
+        const userChoiceText = ans !== null
+          ? `${optionLabels[ans]}. ${item.options[ans]}`
+          : 'कोई उत्तर नहीं चुना गया';
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="font-bold text-[#065f46]">प्रश्न ${i + 1}</span>
+            ${badge}
+          </div>
+          <p class="font-semibold text-emerald-950 whitespace-pre-line mb-2.5">${item.q}</p>
+          <div class="space-y-1 text-xs sm:text-sm mb-2.5">
+            <div><strong class="text-gray-700">आपका उत्तर:</strong> <span class="${status === 'correct' ? 'text-green-700 font-semibold' : status === 'wrong' ? 'text-red-700 font-semibold' : 'text-gray-500'}">${userChoiceText}</span></div>
+            <div><strong class="text-gray-700">सही उत्तर:</strong> <span class="text-green-800 font-semibold">${optionLabels[item.answer]}. ${item.options[item.answer]}</span></div>
+          </div>
+          <div class="bg-white/80 border border-emerald-100 rounded-lg p-2.5 text-xs text-gray-700 leading-relaxed">
+            <strong>व्याख्या:</strong> ${item.explanation}
+            <div class="mt-1 font-semibold text-emerald-800">स्रोत: ${item.source}</div>
+          </div>
+        `;
+        reviewList.appendChild(card);
+      });
+
+      if (shown === 0) {
+        reviewList.innerHTML = '<div class="text-center text-sm text-gray-500 py-6">इस श्रेणी में कोई प्रश्न नहीं है।</div>';
+      }
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    startBtn.addEventListener('click', startQuiz);
+    homeBtn.addEventListener('click', () => switchScreen('setup'));
+    backToSetupBtn.addEventListener('click', () => switchScreen('setup'));
+    restartBtn.addEventListener('click', startQuiz);
+
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < quizData.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        openSubmitModal();
+      }
+    });
+
+    clearChoiceBtn.addEventListener('click', () => {
+      userAnswers[currentIndex] = null;
+      renderQuestion();
+    });
+
+    submitQuizBtn.addEventListener('click', openSubmitModal);
+    cancelSubmitBtn.addEventListener('click', () => confirmModal.classList.add('hidden'));
+    confirmSubmitBtn.addEventListener('click', finishQuiz);
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentReviewFilter = btn.getAttribute('data-filter');
+        updateFilterButtonsUI();
+        renderReviewList();
+      });
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+      if (currentScreen === 'quiz') {
+        if (!confirmModal.classList.contains('hidden')) {
+          if (e.key === 'Enter') finishQuiz();
+          if (e.key === 'Escape') confirmModal.classList.add('hidden');
+          return;
+        }
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          selectOption(parseInt(e.key, 10) - 1);
+        } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') {
+          if (currentIndex < quizData.length - 1) {
+            currentIndex++;
+            renderQuestion();
+          }
+        } else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'p') {
+          if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+          }
+        } else if (e.key === 'Enter') {
+          openSubmitModal();
+        }
+      } else if (currentScreen === 'result') {
+        if (e.key.toLowerCase() === 'r' || e.key === 'Enter') {
+          startQuiz();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
