@@ -1,1 +1,1080 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>निःशुल्क एवं अनिवार्य बाल शिक्षा का अधिकार: इंटरैक्टिव क्विज़</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Devanagari for crisp Hindi typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom base styling and animations */
+        body {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            background-color: #f0fdf4;
+            background-image: radial-gradient(#bbf7d0 0.7px, transparent 0.7px);
+            background-size: 20px 20px;
+            color: #064e3b;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar for smooth review browsing */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0fdf4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #047857;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-emerald-200 selection:text-emerald-900">
 
+    <!-- Main Container -->
+    <div class="w-full max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8 flex-grow">
+
+        <!-- Header Banner -->
+        <header class="text-center mb-6">
+            <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold mb-2 shadow-sm border border-emerald-200">
+                <span>📚</span>
+                <span>शैक्षिक परिदृश्य • REET Mains / NCERT / RBSE स्तर</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-emerald-900 tracking-tight leading-snug">
+                निःशुल्क एवं अनिवार्य बाल शिक्षा का अधिकार
+            </h1>
+            <p class="text-sm sm:text-base text-emerald-700 mt-1 font-medium">
+                पृष्ठभूमि, आयोग एवं राष्ट्रीय शिक्षा नीतियाँ (30 महत्वपूर्ण वस्तुनिष्ठ प्रश्न)
+            </p>
+        </header>
+
+        <!-- ==================== 1. START SCREEN ==================== -->
+        <section id="start-screen" class="bg-white rounded-2xl shadow-lg border border-emerald-100 p-5 sm:p-8 fade-in">
+            <div class="border-b border-emerald-100 pb-4 mb-6">
+                <h2 class="text-lg sm:text-xl font-bold text-emerald-900 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-emerald-600 rounded-full inline-block"></span>
+                    क्विज़ सेटिंग्स चुनें
+                </h2>
+                <p class="text-xs sm:text-sm text-gray-600 mt-1">
+                    स्रोत: <strong>धींघवाल पब्लिकेशन</strong> (लेखक: होशियार सिंह), <strong>केवल पृष्ठ संख्या 65</strong> पर पूर्णतः आधारित।
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- Mode Selection -->
+                <div class="bg-emerald-50/70 rounded-xl p-4 border border-emerald-100">
+                    <h3 class="font-bold text-emerald-900 mb-3 text-sm sm:text-base">1. क्विज़ मोड</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-start gap-3 p-3 bg-white rounded-xl border-2 border-emerald-600 cursor-pointer transition hover:shadow-sm" id="label-mode-practice">
+                            <input type="radio" name="quizMode" value="practice" checked class="mt-1 w-4 h-4 accent-emerald-700">
+                            <div>
+                                <div class="font-bold text-emerald-900 text-sm">प्रैक्टिस मोड (Practice Mode)</div>
+                                <div class="text-xs text-gray-600">उत्तर चुनते ही तुरंत सही/गलत, व्याख्या व स्रोत देखें।</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 bg-white rounded-xl border-2 border-transparent cursor-pointer transition hover:border-emerald-300" id="label-mode-test">
+                            <input type="radio" name="quizMode" value="test" class="mt-1 w-4 h-4 accent-emerald-700">
+                            <div>
+                                <div class="font-bold text-emerald-900 text-sm">टेस्ट मोड (Test Mode)</div>
+                                <div class="text-xs text-gray-600">सभी प्रश्न हल करने के बाद अंत में परिणाम व रिव्यू देखें।</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Timer & Negative Marking -->
+                <div class="space-y-4">
+                    <!-- Timer -->
+                    <div class="bg-emerald-50/70 rounded-xl p-4 border border-emerald-100">
+                        <h3 class="font-bold text-emerald-900 mb-2.5 text-sm sm:text-base">2. टाइमर (वैकल्पिक)</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-timer="30" class="timer-btn flex-1 py-2 px-3 rounded-lg text-sm font-semibold border-2 border-emerald-600 bg-emerald-600 text-white transition">
+                                30 मिनट टाइमर
+                            </button>
+                            <button type="button" data-timer="0" class="timer-btn flex-1 py-2 px-3 rounded-lg text-sm font-semibold border-2 border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50 transition">
+                                बंद रखें (Off)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Negative Marking -->
+                    <div class="bg-emerald-50/70 rounded-xl p-4 border border-emerald-100">
+                        <h3 class="font-bold text-emerald-900 mb-2.5 text-sm sm:text-base">3. नेगेटिव मार्किंग (सही पर +1)</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" data-neg="0" class="neg-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold border-2 border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50 transition">
+                                बंद (0)
+                            </button>
+                            <button type="button" data-neg="0.25" class="neg-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold border-2 border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50 transition">
+                                -0.25 (1/4)
+                            </button>
+                            <button type="button" data-neg="0.33" class="neg-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold border-2 border-emerald-600 bg-emerald-600 text-white transition">
+                                -0.33 (1/3)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Types Summary -->
+            <div class="flex flex-wrap justify-center gap-2 mb-6 text-xs font-medium text-emerald-800">
+                <span class="bg-emerald-100 px-3 py-1 rounded-full">✓ तथ्यात्मक प्रश्न</span>
+                <span class="bg-emerald-100 px-3 py-1 rounded-full">✓ कथन-कारण</span>
+                <span class="bg-emerald-100 px-3 py-1 rounded-full">✓ सुमेलन (Match)</span>
+                <span class="bg-emerald-100 px-3 py-1 rounded-full">✓ असत्य / अपवाद</span>
+            </div>
+
+            <button id="start-btn" class="w-full py-3.5 sm:py-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold text-base sm:text-lg shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                <span>क्विज़ शुरू करें</span>
+                <span>→</span>
+            </button>
+        </section>
+
+        <!-- ==================== 2. QUIZ SCREEN ==================== -->
+        <section id="quiz-screen" class="hidden fade-in">
+            <!-- Top Status Bar -->
+            <div class="bg-white rounded-2xl shadow-md border border-emerald-100 p-3.5 sm:p-4 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="q-counter" class="font-bold text-emerald-900 text-sm sm:text-base bg-emerald-100 px-3 py-1 rounded-lg">
+                            प्रश्न 1 / 30
+                        </span>
+                        <span id="mode-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-700 text-white">
+                            प्रैक्टिस मोड
+                        </span>
+                        <span id="live-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-200">
+                            स्कोर: 0.00
+                        </span>
+                    </div>
+
+                    <!-- Timer Controls -->
+                    <div id="timer-container" class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">
+                        <span class="text-emerald-700 text-sm">⏱️</span>
+                        <span id="timer-display" class="font-mono font-bold text-emerald-900 text-sm sm:text-base">30:00</span>
+                        <button id="pause-timer-btn" title="टाइमर रोकें / चलाएँ" class="text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded transition">
+                            पॉज़
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-emerald-600 transition-all duration-300 rounded-full" style="width: 3.33%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-2xl shadow-lg border border-emerald-100 p-5 sm:p-7 mb-4">
+                <!-- Question Type Badge -->
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="q-type-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        तथ्यात्मक
+                    </span>
+                    <span id="q-source-mini" class="text-xs text-gray-500 font-medium">
+                        पृष्ठ 64
+                    </span>
+                </div>
+
+                <!-- Question Text -->
+                <h2 id="q-text" class="text-base sm:text-lg font-bold text-gray-900 leading-relaxed whitespace-pre-line mb-5">
+                    प्रश्न यहाँ लोड होगा...
+                </h2>
+
+                <!-- Options Container -->
+                <div id="options-container" class="space-y-3">
+                    <!-- Dynamic option buttons inserted via JS -->
+                </div>
+
+                <!-- Immediate Explanation Box (Practice Mode) -->
+                <div id="explanation-box" class="hidden mt-6 p-4 rounded-xl border-l-4 fade-in">
+                    <div id="exp-status" class="font-bold text-sm sm:text-base mb-1"></div>
+                    <p id="exp-text" class="text-sm text-gray-800 leading-relaxed mb-2"></p>
+                    <div id="exp-source" class="text-xs font-semibold text-emerald-800 bg-white/80 inline-block px-2.5 py-1 rounded border border-emerald-200"></div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <button id="prev-btn" class="px-4 sm:px-6 py-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 font-bold text-sm sm:text-base border-2 border-emerald-200 shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    ← पिछला
+                </button>
+                <button id="submit-btn" class="px-4 sm:px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm sm:text-base shadow-sm transition">
+                    सबमिट करें ✓
+                </button>
+                <button id="next-btn" class="px-4 sm:px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm sm:text-base shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    अगला →
+                </button>
+            </div>
+
+            <!-- Keyboard Shortcut Guide -->
+            <div class="text-center text-xs text-emerald-800 bg-emerald-100/70 border border-emerald-200 rounded-xl py-2 px-3">
+                <strong>कीबोर्ड शॉर्टकट:</strong> 1–4: विकल्प चुनें | → / n: अगला | ← / p: पिछला | r / Enter: सबमिट या रिव्यू
+            </div>
+        </section>
+
+        <!-- ==================== 3. RESULT & REVIEW SCREEN ==================== -->
+        <section id="result-screen" class="hidden fade-in">
+            <!-- Score Summary Card -->
+            <div class="bg-white rounded-2xl shadow-lg border border-emerald-100 p-5 sm:p-8 mb-6 text-center">
+                <div class="inline-block bg-emerald-100 text-emerald-800 px-4 py-1 rounded-full text-xs sm:text-sm font-bold mb-2">
+                    परिणाम एवं विश्लेषण
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-900 mb-1">
+                    आपका स्कोर: <span id="res-score" class="text-emerald-700">0</span> / 30
+                </h2>
+                <p id="res-neg-info" class="text-xs sm:text-sm text-gray-500 mb-6"></p>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                        <div class="text-xl sm:text-2xl font-extrabold text-emerald-700" id="res-percent">0%</div>
+                        <div class="text-xs font-semibold text-emerald-900">प्रतिशत</div>
+                    </div>
+                    <div class="bg-teal-50 border border-teal-200 rounded-xl p-3">
+                        <div class="text-xl sm:text-2xl font-extrabold text-teal-700" id="res-accuracy">0%</div>
+                        <div class="text-xs font-semibold text-teal-900">सटीकता (Accuracy)</div>
+                    </div>
+                    <div class="bg-green-50 border border-green-200 rounded-xl p-3">
+                        <div class="text-xl sm:text-2xl font-extrabold text-green-600" id="res-correct">0</div>
+                        <div class="text-xs font-semibold text-green-800">सही उत्तर</div>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 rounded-xl p-3">
+                        <div class="text-xl sm:text-2xl font-extrabold text-red-600" id="res-wrong">0</div>
+                        <div class="text-xs font-semibold text-red-800">गलत उत्तर</div>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 col-span-2 sm:col-span-1">
+                        <div class="text-xl sm:text-2xl font-extrabold text-gray-600" id="res-skipped">0</div>
+                        <div class="text-xs font-semibold text-gray-700">छूटे हुए</div>
+                    </div>
+                </div>
+
+                <button id="restart-btn" class="px-8 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base shadow-md transition">
+                    ↺ दोबारा प्रयास करें (Restart)
+                </button>
+            </div>
+
+            <!-- Review Filter Bar -->
+            <div class="bg-white rounded-2xl shadow-md border border-emerald-100 p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h3 class="font-bold text-emerald-900 text-base">विस्तृत उत्तर रिव्यू</h3>
+                <div class="flex flex-wrap gap-2">
+                    <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-700 text-white border border-emerald-700 transition">सभी</button>
+                    <button data-filter="correct" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-green-700 border border-green-300 hover:bg-green-50 transition">सही</button>
+                    <button data-filter="wrong" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-red-700 border border-red-300 hover:bg-red-50 transition">गलत</button>
+                    <button data-filter="skipped" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 transition">छूटे हुए</button>
+                </div>
+            </div>
+
+            <!-- Detailed Review Container -->
+            <div id="review-list" class="space-y-4">
+                <!-- Dynamic review cards inserted via JS -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 px-4 text-xs text-emerald-800/80 border-t border-emerald-200/60 bg-white/50">
+        स्रोत सामग्री: <strong>शैक्षिक परिदृश्य (लेखक: होशियार सिंह)</strong> | धींघवाल पब्लिकेशन — केवल पृष्ठ 65 पर आधारित
+    </footer>
+
+    <!-- Custom Confirm Modal (No browser alert/confirm used) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-emerald-100 fade-in">
+            <h3 class="text-lg font-bold text-emerald-900 mb-2">क्विज़ सबमिट करें?</h3>
+            <p id="confirm-modal-text" class="text-sm text-gray-600 mb-5"></p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 transition">
+                    रद्द करें
+                </button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-lg text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">
+                    हाँ, सबमिट करें
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // 30 Original MCQs strictly based ONLY on Textbook Page 65 (Dhinghwal Publication)
+        const questions = [
+            {
+                id: 1,
+                type: "तथ्यात्मक",
+                question: "पृष्ठ 65 पर दी गई 'स्वतंत्रता पश्चात् शिक्षा आयोग/समितियाँ' तालिका का मूल स्रोत किस संस्था की पुस्तक को बताया गया है?",
+                options: [
+                    "NCERT, नई दिल्ली",
+                    "राजस्थान हिंदी ग्रंथ अकादमी",
+                    "माध्यमिक शिक्षा बोर्ड, अजमेर",
+                    "विश्वविद्यालय अनुदान आयोग"
+                ],
+                correct: 1,
+                explanation: "तालिका के नीचे स्पष्ट लिखा है: स्रोत– बाल विकास एवं शिक्षा मनोविज्ञान (राज. हिंदी ग्रंथ अकादमी)।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 2,
+                type: "तथ्यात्मक",
+                question: "स्वतंत्रता पश्चात् भारत सरकार द्वारा शिक्षा के क्षेत्र में गठित प्रथम आयोग 'डॉ. राधाकृष्णन आयोग' का गठन किस वर्ष किया गया?",
+                options: ["1948", "1952", "1953", "1958"],
+                correct: 0,
+                explanation: "तालिका के अनुसार वर्ष 1948 में डॉ. राधाकृष्णन आयोग का गठन किया गया था।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 3,
+                type: "तथ्यात्मक",
+                question: "माध्यमिक शिक्षा से संबंधित 'मुदालियर आयोग' का गठन किस वर्ष हुआ था?",
+                options: ["1948", "1952", "1953", "1961"],
+                correct: 1,
+                explanation: "वर्ष 1952 में मुदालियर आयोग (माध्यमिक शिक्षा) का गठन किया गया था।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 4,
+                type: "तथ्यात्मक",
+                question: "विश्वविद्यालय अनुदान आयोग (UGC) का गठन किस वर्ष किया गया?",
+                options: ["1948", "1952", "1953", "1958"],
+                correct: 2,
+                explanation: "पाठ्यपुस्तक की तालिका के अनुसार वर्ष 1953 में विश्वविद्यालय अनुदान आयोग का गठन किया गया।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 5,
+                type: "तथ्यात्मक",
+                question: "भारत में 'माध्यमिक शिक्षा परिषद' का गठन किस वर्ष किया गया?",
+                options: ["1952", "1953", "1958", "1961"],
+                correct: 2,
+                explanation: "पृष्ठ 65 की तालिका के अनुसार वर्ष 1958 में माध्यमिक शिक्षा परिषद का गठन किया गया।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 6,
+                type: "तथ्यात्मक",
+                question: "राष्ट्रीय शैक्षिक अनुसंधान एवं प्रशिक्षण परिषद (NCERT) की स्थापना किस वर्ष हुई थी?",
+                options: ["1958", "1961", "1964", "1968"],
+                correct: 1,
+                explanation: "वर्ष 1961 में राष्ट्रीय शैक्षिक अनुसंधान एवं प्रशिक्षण परिषद (NCERT) की स्थापना की गई।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 7,
+                type: "तथ्यात्मक",
+                question: "कोठारी शिक्षा आयोग (1964–66) को किस अन्य नाम से भी जाना जाता है?",
+                options: [
+                    "राष्ट्रीय शिक्षा आयोग",
+                    "भारतीय शिक्षा आयोग",
+                    "माध्यमिक शिक्षा आयोग",
+                    "विश्वविद्यालय शिक्षा आयोग"
+                ],
+                correct: 1,
+                explanation: "पृष्ठ 65 के अनुसार कोठारी शिक्षा आयोग (1964–66) को 'भारतीय शिक्षा आयोग' भी कहते हैं।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 8,
+                type: "तथ्यात्मक",
+                question: "कोठारी शिक्षा आयोग के अध्यक्ष डॉ. दौलत सिंह कोठारी का संबंध राजस्थान के किस जिले से था?",
+                options: ["जयपुर", "जोधपुर", "उदयपुर", "अजमेर"],
+                correct: 2,
+                explanation: "कोठारी शिक्षा आयोग के अध्यक्ष दौलत सिंह कोठारी (उदयपुर) थे।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 9,
+                type: "तथ्यात्मक",
+                question: "कोठारी शिक्षा आयोग ने अपनी रिपोर्ट किस वर्ष प्रस्तुत की थी?",
+                options: ["1964", "1965", "1966", "1968"],
+                correct: 2,
+                explanation: "1964 में गठित इस आयोग ने वर्ष 1966 में अपनी रिपोर्ट प्रस्तुत की।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 10,
+                type: "असत्य / अपवाद",
+                question: "कोठारी शिक्षा आयोग (1964–66) के संदर्भ में कौन-सा कथन 'असत्य' है?",
+                options: [
+                    "इसे भारतीय शिक्षा आयोग भी कहा जाता है",
+                    "इसके अध्यक्ष दौलत सिंह कोठारी (उदयपुर) थे",
+                    "इसने प्रारंभिक शिक्षा अंग्रेजी भाषा में देने का सुझाव दिया",
+                    "इसकी सिफारिश के आधार पर भारत की प्रथम राष्ट्रीय शिक्षा नीति घोषित की गई"
+                ],
+                correct: 2,
+                explanation: "कोठारी आयोग ने बालकों को प्रारंभिक शिक्षा 'मातृभाषा' में प्रदान करने का सुझाव दिया था, अंग्रेजी में नहीं।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 11,
+                type: "तथ्यात्मक",
+                question: "कोठारी शिक्षा आयोग ने माध्यमिक स्तर पर किसके शिक्षण को प्रोत्साहित करने का सुझाव दिया?",
+                options: [
+                    "विदेशी भाषाओं के शिक्षण को",
+                    "स्थानीय भाषाओं के शिक्षण को",
+                    "केवल संस्कृत शिक्षण को",
+                    "तकनीकी भाषा शिक्षण को"
+                ],
+                correct: 1,
+                explanation: "कोठारी आयोग ने प्रारंभिक शिक्षा मातृभाषा में तथा माध्यमिक स्तर पर स्थानीय भाषाओं के शिक्षण को प्रोत्साहित करने का सुझाव दिया।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 12,
+                type: "कथन-कारण",
+                question: "कथन (A): भारत की प्रथम राष्ट्रीय शिक्षा नीति (1968) की घोषणा कोठारी आयोग की सिफारिश पर की गई।\nकारण (R): कोठारी आयोग ने 1966 में अपनी रिपोर्ट प्रस्तुत की थी।",
+                options: [
+                    "(A) और (R) दोनों सही हैं और (R), (A) से संबंधित है",
+                    "(A) सही है, लेकिन (R) गलत है",
+                    "(A) गलत है, लेकिन (R) सही है",
+                    "(A) और (R) दोनों गलत हैं"
+                ],
+                correct: 0,
+                explanation: "दोनों कथन सत्य हैं। कोठारी आयोग ने 1966 में रिपोर्ट प्रस्तुत की और उसी की सिफारिश के आधार पर 1968 में प्रथम राष्ट्रीय शिक्षा नीति घोषित की गई।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 13,
+                type: "तथ्यात्मक",
+                question: "भारत की प्रथम राष्ट्रीय शिक्षा नीति किस तिथि को घोषित की गई थी?",
+                options: ["24 जुलाई, 1966", "24 जुलाई, 1968", "15 अगस्त, 1968", "24 जुलाई, 1986"],
+                correct: 1,
+                explanation: "पाठ्यपुस्तक के अनुसार प्रथम राष्ट्रीय शिक्षा नीति 24 जुलाई, 1968 को घोषित की गई थी।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 14,
+                type: "तथ्यात्मक",
+                question: "प्रथम राष्ट्रीय शिक्षा नीति (1968) में राष्ट्रीय आय का कितना प्रतिशत शिक्षा पर खर्च करने का सुझाव दिया गया?",
+                options: ["4 प्रतिशत", "5 प्रतिशत", "6 प्रतिशत", "8 प्रतिशत"],
+                correct: 2,
+                explanation: "प्रथम राष्ट्रीय शिक्षा नीति (1968) में राष्ट्रीय आय का 6 प्रतिशत शिक्षा पर खर्च करने का सुझाव दिया गया था।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 15,
+                type: "तथ्यात्मक",
+                question: "प्रथम राष्ट्रीय शिक्षा नीति (1968) के अनुसार किस भाषा को 'सम्पर्क भाषा' के रूप में विकसित करने का सुझाव दिया गया?",
+                options: ["अंग्रेजी", "हिन्दी", "संस्कृत", "उर्दू"],
+                correct: 1,
+                explanation: "प्रथम राष्ट्रीय शिक्षा नीति में हिन्दी को सम्पर्क भाषा के रूप में विकसित करने का सुझाव दिया गया।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 16,
+                type: "असत्य / अपवाद",
+                question: "प्रथम राष्ट्रीय शिक्षा नीति (24 जुलाई, 1968) के संबंध में कौन-सा कथन पृष्ठ 65 के अनुसार 'सही नहीं है'?",
+                options: [
+                    "द्विभाषा सूत्र अपनाने का सुझाव दिया गया",
+                    "त्रिभाषा सूत्र अपनाने का सुझाव दिया गया",
+                    "14 वर्ष तक के बालक को निःशुल्क एवं अनिवार्य शिक्षा का सुझाव दिया गया",
+                    "राष्ट्रीय आय का 6% शिक्षा पर खर्च करने का सुझाव दिया गया"
+                ],
+                correct: 1,
+                explanation: "अपलोड की गई पुस्तक के पृष्ठ 65 पर स्पष्ट रूप से 'द्विभाषा सूत्र' अपनाने का उल्लेख है, न कि त्रिभाषा सूत्र का।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 17,
+                type: "तथ्यात्मक",
+                question: "प्रथम राष्ट्रीय शिक्षा नीति (1968) के तहत कितने वर्ष तक के बालक को निःशुल्क एवं अनिवार्य शिक्षा देने का सुझाव दिया गया?",
+                options: ["10 वर्ष तक", "12 वर्ष तक", "14 वर्ष तक", "18 वर्ष तक"],
+                correct: 2,
+                explanation: "प्रथम राष्ट्रीय शिक्षा नीति (1968) में 14 वर्ष तक के बालक को निःशुल्क एवं अनिवार्य शिक्षा देने का सुझाव दिया गया।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 18,
+                type: "तथ्यात्मक",
+                question: "दूसरी राष्ट्रीय शिक्षा नीति किस वर्ष घोषित की गई थी?",
+                options: ["1968", "1986", "1990", "2020"],
+                correct: 1,
+                explanation: "भारत की द्वितीय (दूसरी) राष्ट्रीय शिक्षा नीति वर्ष 1986 में लागू की गई थी।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 19,
+                type: "तथ्यात्मक",
+                question: "दूसरी राष्ट्रीय शिक्षा नीति (1986) के तहत प्रत्येक गांव में कितने किलोमीटर के भीतर विद्यालय स्थापित करने की बात कही गई?",
+                options: ["1 किलोमीटर", "2 किलोमीटर", "3 किलोमीटर", "5 किलोमीटर"],
+                correct: 0,
+                explanation: "दूसरी राष्ट्रीय शिक्षा नीति (1986) में सहशिक्षा पर जोर देते हुए प्रत्येक गांव में 1 किलोमीटर के भीतर विद्यालय स्थापित करने की बात कही गई।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 20,
+                type: "कथन-कारण",
+                question: "कथन (A): दूसरी राष्ट्रीय शिक्षा नीति (1986) में सहशिक्षा पर जोर दिया गया।\nकारण (R): इसमें प्रत्येक गांव में 1 किलोमीटर के भीतर विद्यालय स्थापित करने की बात कही गई।",
+                options: [
+                    "(A) और (R) दोनों कथन पृष्ठ 65 के अनुसार सही हैं",
+                    "(A) सही है, लेकिन (R) गलत है",
+                    "(A) गलत है, लेकिन (R) सही है",
+                    "(A) और (R) दोनों गलत हैं"
+                ],
+                correct: 0,
+                explanation: "पृष्ठ 65 के अनुसार दोनों तथ्य सही हैं—दूसरी शिक्षा नीति (1986) में सहशिक्षा पर जोर देते हुए प्रत्येक गांव में 1 किमी के भीतर विद्यालय स्थापित करने की बात कही गई।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 21,
+                type: "तथ्यात्मक",
+                question: "आचार्य राममूर्ति की अध्यक्षता में एक शिक्षा समीक्षा समिति का गठन किस वर्ष किया गया?",
+                options: ["1986", "1990", "1993", "2005"],
+                correct: 1,
+                explanation: "तालिका के अनुसार वर्ष 1990 में आचार्य राममूर्ति की अध्यक्षता में शिक्षा समीक्षा समिति का गठन किया गया था।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 22,
+                type: "तथ्यात्मक",
+                question: "प्रो. यशपाल कमेटी का गठन किस वर्ष किया गया था?",
+                options: ["1990", "1993", "2005", "2009"],
+                correct: 1,
+                explanation: "पृष्ठ 65 की तालिका के अनुसार वर्ष 1993 में प्रो. यशपाल कमेटी का गठन किया गया।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 23,
+                type: "तथ्यात्मक",
+                question: "तालिका के अनुसार 'राष्ट्रीय पाठ्यचर्या रूपरेखा' (NCF) का वर्ष कौन-सा है?",
+                options: ["1993", "2005", "2009", "2020"],
+                correct: 1,
+                explanation: "वर्ष 2005 को राष्ट्रीय पाठ्यचर्या रूपरेखा से जोड़ा गया है।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 24,
+                type: "तथ्यात्मक",
+                question: "भारत में 'शिक्षा का अधिकार' (RTE) का उल्लेख तालिका में किस वर्ष के अंतर्गत किया गया है?",
+                options: ["2005", "2009", "2010", "2020"],
+                correct: 1,
+                explanation: "तालिका में वर्ष 2009 के सामने 'शिक्षा का अधिकार' दर्ज है।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 25,
+                type: "तथ्यात्मक",
+                question: "'नई राष्ट्रीय शिक्षा नीति का अनुमोदन' किस वर्ष किया गया?",
+                options: ["2009", "2019", "2020", "2022"],
+                correct: 2,
+                explanation: "तालिका के अनुसार वर्ष 2020 में नई राष्ट्रीय शिक्षा नीति का अनुमोदन किया गया।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 26,
+                type: "सुमेलन",
+                question: "सूची-I (वर्ष) को सूची-II (आयोग/संस्था) से सुमेलित कीजिए:\n(A) 1948    1. NCERT\n(B) 1952    2. विश्वविद्यालय अनुदान आयोग\n(C) 1953    3. मुदालियर आयोग\n(D) 1961    4. डॉ. राधाकृष्णन आयोग",
+                options: [
+                    "A-4, B-3, C-2, D-1",
+                    "A-3, B-4, C-2, D-1",
+                    "A-4, B-2, C-3, D-1",
+                    "A-1, B-3, C-2, D-4"
+                ],
+                correct: 0,
+                explanation: "सही सुमेलन: 1948 - डॉ. राधाकृष्णन आयोग, 1952 - मुदालियर आयोग, 1953 - विश्वविद्यालय अनुदान आयोग, 1961 - NCERT।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 27,
+                type: "सुमेलन",
+                question: "सूची-I (वर्ष) को सूची-II (नीति/समिति) से सुमेलित कीजिए:\n(A) 1964    1. शिक्षा समीक्षा समिति (राममूर्ति)\n(B) 1968    2. राष्ट्रीय शिक्षा नीति (द्वितीय)\n(C) 1986    3. राष्ट्रीय शिक्षा नीति (प्रथम)\n(D) 1990    4. कोठारी शिक्षा आयोग",
+                options: [
+                    "A-4, B-3, C-2, D-1",
+                    "A-4, B-2, C-3, D-1",
+                    "A-3, B-4, C-2, D-1",
+                    "A-2, B-3, C-4, D-1"
+                ],
+                correct: 0,
+                explanation: "सही सुमेलन: 1964 - कोठारी शिक्षा आयोग, 1968 - राष्ट्रीय शिक्षा नीति (प्रथम), 1986 - राष्ट्रीय शिक्षा नीति (द्वितीय), 1990 - आचार्य राममूर्ति समिति।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 28,
+                type: "सुमेलन",
+                question: "सूची-I (वर्ष) को सूची-II (दस्तावेज़/कमेटी) से सुमेलित कीजिए:\n(A) 1993    1. नई राष्ट्रीय शिक्षा नीति का अनुमोदन\n(B) 2005    2. शिक्षा का अधिकार\n(C) 2009    3. राष्ट्रीय पाठ्यचर्या रूपरेखा\n(D) 2020    4. प्रो. यशपाल कमेटी",
+                options: [
+                    "A-4, B-3, C-2, D-1",
+                    "A-4, B-2, C-3, D-1",
+                    "A-3, B-4, C-2, D-1",
+                    "A-1, B-3, C-2, D-4"
+                ],
+                correct: 0,
+                explanation: "सही सुमेलन: 1993 - प्रो. यशपाल कमेटी, 2005 - राष्ट्रीय पाठ्यचर्या रूपरेखा, 2009 - शिक्षा का अधिकार, 2020 - नई राष्ट्रीय शिक्षा नीति का अनुमोदन।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 29,
+                type: "असत्य / अपवाद",
+                question: "निम्नलिखित में से कौन-सा वर्ष-आयोग युग्म 'गलत (असत्य)' सुमेलित है?",
+                options: [
+                    "1958 — माध्यमिक शिक्षा परिषद का गठन",
+                    "1961 — राष्ट्रीय शैक्षिक अनुसंधान एवं प्रशिक्षण परिषद (NCERT)",
+                    "1990 — प्रो. यशपाल कमेटी का गठन",
+                    "2009 — शिक्षा का अधिकार"
+                ],
+                correct: 2,
+                explanation: "1990 में 'आचार्य राममूर्ति शिक्षा समीक्षा समिति' का गठन हुआ था, जबकि प्रो. यशपाल कमेटी का गठन 1993 में हुआ था।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            },
+            {
+                id: 30,
+                type: "असत्य / अपवाद",
+                question: "निम्नलिखित घटनाओं का सही कालानुक्रम (पहले से बाद में) कौन-सा है?",
+                options: [
+                    "मुदालियर आयोग → कोठारी आयोग → राममूर्ति समिति → प्रो. यशपाल कमेटी",
+                    "कोठारी आयोग → मुदालियर आयोग → प्रो. यशपाल कमेटी → राममूर्ति समिति",
+                    "मुदालियर आयोग → राममूर्ति समिति → कोठारी आयोग → प्रो. यशपाल कमेटी",
+                    "राममूर्ति समिति → मुदालियर आयोग → कोठारी आयोग → प्रो. यशपाल कमेटी"
+                ],
+                correct: 0,
+                explanation: "सही क्रम है: मुदालियर आयोग (1952) → कोठारी आयोग (1964) → आचार्य राममूर्ति समिति (1990) → प्रो. यशपाल कमेटी (1993)।",
+                source: "स्रोत: शैक्षिक परिदृश्य, पृष्ठ 65"
+            }
+        ];
+
+        // App State
+        let state = {
+            mode: 'practice',       // 'practice' | 'test'
+            timerMinutes: 30,       // 30 | 0
+            negMark: 0.33,          // Default -0.33 (1/3)
+            currentIndex: 0,
+            answers: Array(questions.length).fill(null),
+            timeLeft: 30 * 60,
+            timerId: null,
+            isPaused: false,
+            isFinished: false,
+            reviewFilter: 'all'     // 'all' | 'correct' | 'wrong' | 'skipped'
+        };
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const qCounter = document.getElementById('q-counter');
+        const modeBadge = document.getElementById('mode-badge');
+        const liveScoreBadge = document.getElementById('live-score-badge');
+        const timerContainer = document.getElementById('timer-container');
+        const timerDisplay = document.getElementById('timer-display');
+        const pauseTimerBtn = document.getElementById('pause-timer-btn');
+        const progressBar = document.getElementById('progress-bar');
+
+        const qTypeBadge = document.getElementById('q-type-badge');
+        const qSourceMini = document.getElementById('q-source-mini');
+        const qText = document.getElementById('q-text');
+        const optionsContainer = document.getElementById('options-container');
+        const explanationBox = document.getElementById('explanation-box');
+        const expStatus = document.getElementById('exp-status');
+        const expText = document.getElementById('exp-text');
+        const expSource = document.getElementById('exp-source');
+
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+
+        const confirmModal = document.getElementById('confirm-modal');
+        const confirmModalText = document.getElementById('confirm-modal-text');
+        const modalCancelBtn = document.getElementById('modal-cancel-btn');
+        const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+
+        // Start Screen Controls
+        document.querySelectorAll('input[name="quizMode"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                state.mode = e.target.value;
+                const pLabel = document.getElementById('label-mode-practice');
+                const tLabel = document.getElementById('label-mode-test');
+                if (state.mode === 'practice') {
+                    pLabel.classList.add('border-emerald-600');
+                    pLabel.classList.remove('border-transparent');
+                    tLabel.classList.remove('border-emerald-600');
+                    tLabel.classList.add('border-transparent');
+                } else {
+                    tLabel.classList.add('border-emerald-600');
+                    tLabel.classList.remove('border-transparent');
+                    pLabel.classList.remove('border-emerald-600');
+                    pLabel.classList.add('border-transparent');
+                }
+            });
+        });
+
+        document.querySelectorAll('.timer-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.timerMinutes = parseInt(btn.dataset.timer, 10);
+                document.querySelectorAll('.timer-btn').forEach(b => {
+                    b.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+                    b.classList.add('bg-white', 'text-emerald-800', 'border-emerald-200');
+                });
+                btn.classList.remove('bg-white', 'text-emerald-800', 'border-emerald-200');
+                btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+            });
+        });
+
+        document.querySelectorAll('.neg-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.negMark = parseFloat(btn.dataset.neg);
+                document.querySelectorAll('.neg-btn').forEach(b => {
+                    b.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+                    b.classList.add('bg-white', 'text-emerald-800', 'border-emerald-200');
+                });
+                btn.classList.remove('bg-white', 'text-emerald-800', 'border-emerald-200');
+                btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+            });
+        });
+
+        // Start Quiz
+        document.getElementById('start-btn').addEventListener('click', startQuiz);
+
+        function startQuiz() {
+            state.currentIndex = 0;
+            state.answers = Array(questions.length).fill(null);
+            state.timeLeft = state.timerMinutes * 60;
+            state.isPaused = false;
+            state.isFinished = false;
+            state.reviewFilter = 'all';
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            modeBadge.textContent = state.mode === 'practice' ? 'प्रैक्टिस मोड' : 'टेस्ट मोड';
+            liveScoreBadge.classList.toggle('hidden', state.mode === 'test');
+
+            if (state.timerMinutes > 0) {
+                timerContainer.classList.remove('hidden');
+                pauseTimerBtn.textContent = 'पॉज़';
+                updateTimerDisplay();
+                startTimer();
+            } else {
+                timerContainer.classList.add('hidden');
+                stopTimer();
+            }
+
+            renderQuestion();
+        }
+
+        // Timer Functions
+        function startTimer() {
+            stopTimer();
+            state.timerId = setInterval(() => {
+                if (!state.isPaused && !state.isFinished) {
+                    state.timeLeft--;
+                    updateTimerDisplay();
+                    if (state.timeLeft <= 0) {
+                        stopTimer();
+                        finishQuiz();
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (state.timerId) {
+                clearInterval(state.timerId);
+                state.timerId = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(state.timeLeft / 60);
+            const secs = state.timeLeft % 60;
+            timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            if (state.timeLeft <= 60) {
+                timerDisplay.classList.add('text-red-600');
+                timerDisplay.classList.remove('text-emerald-900');
+            } else {
+                timerDisplay.classList.remove('text-red-600');
+                timerDisplay.classList.add('text-emerald-900');
+            }
+        }
+
+        pauseTimerBtn.addEventListener('click', () => {
+            state.isPaused = !state.isPaused;
+            pauseTimerBtn.textContent = state.isPaused ? 'शुरू करें' : 'पॉज़';
+        });
+
+        // Calculate Score
+        function calculateStats() {
+            let correct = 0;
+            let wrong = 0;
+            let skipped = 0;
+            questions.forEach((q, idx) => {
+                const ans = state.answers[idx];
+                if (ans === null) skipped++;
+                else if (ans === q.correct) correct++;
+                else wrong++;
+            });
+            const score = correct - (wrong * state.negMark);
+            const attempted = correct + wrong;
+            const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+            const percentage = Math.max(0, Math.round((score / questions.length) * 100));
+            return { correct, wrong, skipped, score, accuracy, percentage };
+        }
+
+        // Render Current Question
+        function renderQuestion() {
+            const q = questions[state.currentIndex];
+            const userAns = state.answers[state.currentIndex];
+
+            qCounter.textContent = `प्रश्न ${state.currentIndex + 1} / ${questions.length}`;
+            progressBar.style.width = `${((state.currentIndex + 1) / questions.length) * 100}%`;
+
+            qTypeBadge.textContent = q.type;
+            qSourceMini.textContent = q.source.includes('64') ? 'पृष्ठ 64' : 'पृष्ठ 65';
+            qText.textContent = q.question;
+
+            if (state.mode === 'practice') {
+                const stats = calculateStats();
+                liveScoreBadge.textContent = `स्कोर: ${stats.score.toFixed(2)}`;
+            }
+
+            // Render Options
+            optionsContainer.innerHTML = '';
+            q.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-start gap-3 font-medium text-sm sm:text-base ';
+
+                const numBadgeClass = 'w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs sm:text-sm shrink-0 ';
+
+                if (state.mode === 'practice' && userAns !== null) {
+                    // Practice mode after selection
+                    btn.disabled = true;
+                    if (optIdx === q.correct) {
+                        btn.className += 'bg-green-50 border-green-600 text-green-900 shadow-sm';
+                        btn.innerHTML = `<span class="${numBadgeClass} bg-green-600 text-white">${optIdx + 1}</span><span>${optText}</span>`;
+                    } else if (optIdx === userAns && userAns !== q.correct) {
+                        btn.className += 'bg-red-50 border-red-600 text-red-900';
+                        btn.innerHTML = `<span class="${numBadgeClass} bg-red-600 text-white">${optIdx + 1}</span><span>${optText}</span>`;
+                    } else {
+                        btn.className += 'bg-gray-50 border-gray-200 text-gray-500 opacity-75';
+                        btn.innerHTML = `<span class="${numBadgeClass} bg-gray-200 text-gray-600">${optIdx + 1}</span><span>${optText}</span>`;
+                    }
+                } else {
+                    // Test mode OR Practice mode before selection
+                    if (userAns === optIdx) {
+                        btn.className += 'bg-emerald-50 border-emerald-600 text-emerald-950 shadow-sm';
+                        btn.innerHTML = `<span class="${numBadgeClass} bg-emerald-600 text-white">${optIdx + 1}</span><span>${optText}</span>`;
+                    } else {
+                        btn.className += 'bg-white border-emerald-100 hover:border-emerald-400 hover:bg-emerald-50/50 text-gray-800';
+                        btn.innerHTML = `<span class="${numBadgeClass} bg-emerald-100 text-emerald-800">${optIdx + 1}</span><span>${optText}</span>`;
+                    }
+                    btn.addEventListener('click', () => selectOption(optIdx));
+                }
+
+                optionsContainer.appendChild(btn);
+            });
+
+            // Explanation box in Practice mode
+            if (state.mode === 'practice' && userAns !== null) {
+                const isRight = userAns === q.correct;
+                explanationBox.classList.remove('hidden', 'bg-green-50', 'border-green-600', 'bg-red-50', 'border-red-600');
+                if (isRight) {
+                    explanationBox.classList.add('bg-green-50', 'border-green-600');
+                    expStatus.textContent = '✅ सही उत्तर! (+1 अंक)';
+                    expStatus.className = 'font-bold text-sm sm:text-base mb-1 text-green-700';
+                } else {
+                    explanationBox.classList.add('bg-red-50', 'border-red-600');
+                    expStatus.textContent = `❌ गलत उत्तर! (${state.negMark > 0 ? '-' + state.negMark : '0'} अंक) | सही उत्तर: विकल्प ${q.correct + 1}`;
+                    expStatus.className = 'font-bold text-sm sm:text-base mb-1 text-red-700';
+                }
+                expText.textContent = q.explanation;
+                expSource.textContent = q.source;
+            } else {
+                explanationBox.classList.add('hidden');
+            }
+
+            // Nav Buttons State
+            prevBtn.disabled = state.currentIndex === 0;
+            nextBtn.disabled = state.currentIndex === questions.length - 1;
+        }
+
+        function selectOption(optIdx) {
+            if (state.mode === 'practice' && state.answers[state.currentIndex] !== null) return;
+            state.answers[state.currentIndex] = optIdx;
+            renderQuestion();
+        }
+
+        // Navigation Handlers
+        prevBtn.addEventListener('click', () => {
+            if (state.currentIndex > 0) {
+                state.currentIndex--;
+                renderQuestion();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (state.currentIndex < questions.length - 1) {
+                state.currentIndex++;
+                renderQuestion();
+            }
+        });
+
+        submitBtn.addEventListener('click', promptSubmit);
+
+        function promptSubmit() {
+            const unattempted = state.answers.filter(a => a === null).length;
+            if (unattempted > 0) {
+                confirmModalText.textContent = `आपने ${unattempted} प्रश्न छोड़ दिए हैं। क्या आप फिर भी क्विज़ सबमिट करना चाहते हैं?`;
+            } else {
+                confirmModalText.textContent = 'आपने सभी 30 प्रश्नों के उत्तर दे दिए हैं। परिणाम देखने के लिए सबमिट करें।';
+            }
+            confirmModal.classList.remove('hidden');
+        }
+
+        modalCancelBtn.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+        });
+
+        modalConfirmBtn.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            finishQuiz();
+        });
+
+        // Finish & Show Results
+        function finishQuiz() {
+            state.isFinished = true;
+            stopTimer();
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const stats = calculateStats();
+            document.getElementById('res-score').textContent = stats.score.toFixed(2);
+            document.getElementById('res-percent').textContent = `${stats.percentage}%`;
+            document.getElementById('res-accuracy').textContent = `${stats.accuracy}%`;
+            document.getElementById('res-correct').textContent = stats.correct;
+            document.getElementById('res-wrong').textContent = stats.wrong;
+            document.getElementById('res-skipped').textContent = stats.skipped;
+
+            const negInfo = state.negMark > 0
+                ? `नेगेटिव मार्किंग लागू: सही (+1), गलत (-${state.negMark}), छूटे हुए (0)`
+                : 'नेगेटिव मार्किंग बंद थी: सही (+1), गलत (0), छूटे हुए (0)';
+            document.getElementById('res-neg-info').textContent = negInfo;
+
+            renderReview();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Review Filters
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.reviewFilter = btn.dataset.filter;
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-emerald-700', 'text-white', 'border-emerald-700');
+                    b.classList.add('bg-white');
+                });
+                btn.classList.remove('bg-white');
+                btn.classList.add('bg-emerald-700', 'text-white', 'border-emerald-700');
+                renderReview();
+            });
+        });
+
+        function renderReview() {
+            const list = document.getElementById('review-list');
+            list.innerHTML = '';
+
+            let count = 0;
+            questions.forEach((q, idx) => {
+                const userAns = state.answers[idx];
+                let status = 'skipped';
+                if (userAns !== null) {
+                    status = userAns === q.correct ? 'correct' : 'wrong';
+                }
+
+                if (state.reviewFilter !== 'all' && state.reviewFilter !== status) return;
+                count++;
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl shadow-sm border p-5 fade-in ';
+                if (status === 'correct') card.className += 'border-green-300';
+                else if (status === 'wrong') card.className += 'border-red-300';
+                else card.className += 'border-gray-200';
+
+                let statusBadge = '';
+                if (status === 'correct') statusBadge = '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-green-100 text-green-800">✅ सही (+1)</span>';
+                else if (status === 'wrong') statusBadge = `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-800">❌ गलत (${state.negMark > 0 ? '-' + state.negMark : '0'})</span>`;
+                else statusBadge = '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700">⚪ छूटा हुआ (0)</span>';
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                            प्रश्न ${idx + 1} • ${q.type}
+                        </span>
+                        ${statusBadge}
+                    </div>
+                    <h4 class="font-bold text-gray-900 text-sm sm:text-base whitespace-pre-line mb-3 leading-relaxed">${q.question}</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3 text-xs sm:text-sm">
+                        <div class="p-2.5 rounded-lg ${userAns === null ? 'bg-gray-50 text-gray-600' : (status === 'correct' ? 'bg-green-50 text-green-900 border border-green-200' : 'bg-red-50 text-red-900 border border-red-200')}">
+                            <strong>आपका उत्तर:</strong> ${userAns === null ? 'प्रयास नहीं किया' : `(${userAns + 1}) ${q.options[userAns]}`}
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200">
+                            <strong>सही उत्तर:</strong> (${q.correct + 1}) ${q.options[q.correct]}
+                        </div>
+                    </div>
+                    <div class="text-xs sm:text-sm text-gray-700 bg-emerald-50/50 p-3 rounded-xl border border-emerald-100">
+                        <strong class="text-emerald-900">व्याख्या:</strong> ${q.explanation}
+                        <div class="mt-1.5 text-xs font-semibold text-emerald-700">${q.source}</div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+
+            if (count === 0) {
+                list.innerHTML = '<div class="text-center py-8 bg-white rounded-2xl border border-emerald-100 text-gray-500 font-medium">इस फ़िल्टर के अंतर्गत कोई प्रश्न नहीं है।</div>';
+            }
+        }
+
+        // Restart Button
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            stopTimer();
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (!quizScreen.classList.contains('hidden') && confirmModal.classList.contains('hidden')) {
+                if (['1', '2', '3', '4'].includes(e.key)) {
+                    const idx = parseInt(e.key, 10) - 1;
+                    selectOption(idx);
+                } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') {
+                    if (state.currentIndex < questions.length - 1) {
+                        state.currentIndex++;
+                        renderQuestion();
+                    }
+                } else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'p') {
+                    if (state.currentIndex > 0) {
+                        state.currentIndex--;
+                        renderQuestion();
+                    }
+                } else if (e.key.toLowerCase() === 'r' || e.key === 'Enter') {
+                    e.preventDefault();
+                    promptSubmit();
+                }
+            } else if (!confirmModal.classList.contains('hidden')) {
+                if (e.key === 'Enter') {
+                    confirmModal.classList.add('hidden');
+                    finishQuiz();
+                } else if (e.key === 'Escape') {
+                    confirmModal.classList.add('hidden');
+                }
+            } else if (!resultScreen.classList.contains('hidden')) {
+                if (e.key.toLowerCase() === 'r') {
+                    document.getElementById('restart-btn').click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+```
