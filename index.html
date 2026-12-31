@@ -236,26 +236,48 @@
       },
       {
         subject: "विज्ञान",
-        topics: [
+        branches: [
           {
-            topic: "प्रकाश",
-            tests: [
-              { title: "टेस्ट 1", meta: "subjects/science/light/test-1.html", url: "subjects/science/light/test-1.html" }
+            branch: "फिजिक्स",
+            topics: [
+              {
+                topic: "प्रकाश",
+                tests: [
+                  { title: "टेस्ट 1", meta: "subjects/science/light/test-1.html", url: "subjects/science/light/test-1.html" }
+                ]
+              }
             ]
+          },
+          {
+            branch: "केमिस्ट्री",
+            topics: []
+          },
+          {
+            branch: "बायो",
+            topics: []
           }
         ]
       }
     ];
 
     let selectedSubject = null;
+    let selectedBranch = null;
     let selectedTopic = null;
+
+    function getSubjectTopics(s) {
+      if (Array.isArray(s.branches)) {
+        return s.branches.flatMap(b => b.topics || []);
+      }
+      return s.topics || [];
+    }
 
     function updateStats() {
       let totalTopics = 0;
       let totalTests = 0;
       HUB_DATA.forEach(s => {
-        totalTopics += s.topics.length;
-        s.topics.forEach(t => { totalTests += t.tests.length; });
+        const topics = getSubjectTopics(s);
+        totalTopics += topics.length;
+        topics.forEach(t => { totalTests += (t.tests || []).length; });
       });
       document.getElementById("statSubjects").textContent = HUB_DATA.length;
       document.getElementById("statTopics").textContent = totalTopics;
@@ -273,7 +295,8 @@
         crumb.textContent = "📝 सब्जेक्ट चुनें";
         backBtn.style.display = "none";
         HUB_DATA.forEach((s, idx) => {
-          const testCount = s.topics.reduce((sum, t) => sum + t.tests.length, 0);
+          const topics = getSubjectTopics(s);
+          const testCount = topics.reduce((sum, t) => sum + (t.tests || []).length, 0);
           const btn = document.createElement("button");
           btn.className = "card";
           btn.innerHTML = `
@@ -281,7 +304,7 @@
               <div class="card-num">${idx + 1}</div>
               <div>
                 <div class="card-title">${s.subject}</div>
-                <div class="meta">${s.topics.length} टॉपिक • ${testCount} टेस्ट</div>
+                <div class="meta">${topics.length} टॉपिक • ${testCount} टेस्ट</div>
               </div>
             </div>
             <div class="card-right">
@@ -289,7 +312,7 @@
               <span class="arrow">›</span>
             </div>
           `;
-          btn.onclick = () => { selectedSubject = s; render(); };
+          btn.onclick = () => { selectedSubject = s; selectedBranch = null; selectedTopic = null; render(); };
           list.appendChild(btn);
         });
         return;
@@ -297,9 +320,40 @@
 
       backBtn.style.display = "inline-block";
 
+      if (Array.isArray(selectedSubject.branches) && !selectedBranch) {
+        crumb.textContent = `${selectedSubject.subject} → शाखा चुनें`;
+        selectedSubject.branches.forEach((b, idx) => {
+          const topics = b.topics || [];
+          const testCount = topics.reduce((sum, t) => sum + (t.tests || []).length, 0);
+          const btn = document.createElement("button");
+          btn.className = "card";
+          btn.innerHTML = `
+            <div class="card-left">
+              <div class="card-num">${idx + 1}</div>
+              <div>
+                <div class="card-title">${b.branch}</div>
+                <div class="meta">${topics.length} टॉपिक • ${testCount} टेस्ट</div>
+              </div>
+            </div>
+            <div class="card-right">
+              <span class="badge">शाखा</span>
+              <span class="arrow">›</span>
+            </div>
+          `;
+          btn.onclick = () => { selectedBranch = b; selectedTopic = null; render(); };
+          list.appendChild(btn);
+        });
+        return;
+      }
+
+      const activeTopics = selectedBranch ? (selectedBranch.topics || []) : (selectedSubject.topics || []);
+
       if (!selectedTopic) {
-        crumb.textContent = `${selectedSubject.subject} → टॉपिक चुनें`;
-        selectedSubject.topics.forEach((t, idx) => {
+        crumb.textContent = selectedBranch
+          ? `${selectedSubject.subject} → ${selectedBranch.branch} → टॉपिक चुनें`
+          : `${selectedSubject.subject} → टॉपिक चुनें`;
+        activeTopics.forEach((t, idx) => {
+          const tests = t.tests || [];
           const btn = document.createElement("button");
           btn.className = "card";
           btn.innerHTML = `
@@ -307,7 +361,7 @@
               <div class="card-num">${idx + 1}</div>
               <div>
                 <div class="card-title">${t.topic}</div>
-                <div class="meta">${t.tests.length} टेस्ट</div>
+                <div class="meta">${tests.length} टेस्ट</div>
               </div>
             </div>
             <div class="card-right">
@@ -321,8 +375,10 @@
         return;
       }
 
-      crumb.textContent = `${selectedSubject.subject} → ${selectedTopic.topic} → टेस्ट चुनें`;
-      selectedTopic.tests.forEach((test, idx) => {
+      crumb.textContent = selectedBranch
+        ? `${selectedSubject.subject} → ${selectedBranch.branch} → ${selectedTopic.topic} → टेस्ट चुनें`
+        : `${selectedSubject.subject} → ${selectedTopic.topic} → टेस्ट चुनें`;
+      (selectedTopic.tests || []).forEach((test, idx) => {
         const a = document.createElement("a");
         a.className = "card";
         a.href = test.url;
@@ -345,6 +401,7 @@
 
     function goBack() {
       if (selectedTopic) selectedTopic = null;
+      else if (selectedBranch) selectedBranch = null;
       else if (selectedSubject) selectedSubject = null;
       render();
     }
